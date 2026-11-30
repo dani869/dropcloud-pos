@@ -201,18 +201,24 @@
                     </div>
                 </div>
 
-                <!-- Baris Status Sinkronisasi Spreadsheet -->
+                <!-- Baris Status Sinkronisasi Spreadsheet & Auto CSV -->
                 <div class="bg-slate-900/95 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 text-xs">
                         <i class="fas fa-table text-emerald-400"></i>
                         <div>
                             <span class="font-semibold text-slate-100">Sinkronisasi Otomatis Google Spreadsheet</span>
-                            <span id="sheet-sync-detail" class="block text-[11px] text-slate-400">Belum terhubung — klik tombol Atur Link Sheet untuk menyambungkan</span>
+                            <span id="sheet-sync-detail" class="block text-[11px] text-slate-400">Terhubung ke Google Spreadsheet</span>
                         </div>
                     </div>
-                    <button type="button" onclick="openSheetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">
-                        Atur Link Sheet
-                    </button>
+                    <div class="flex items-center gap-3">
+                        <label class="flex items-center cursor-pointer gap-1.5 text-xs text-slate-300" title="Auto-unduh CSV saat produk berubah">
+                            <input type="checkbox" id="auto-csv-toggle" onchange="toggleAutoCsv()" class="rounded accent-indigo-500">
+                            <span>Auto CSV</span>
+                        </label>
+                        <button type="button" onclick="openSheetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                            Atur Link Sheet
+                        </button>
+                    </div>
                 </div>
 
                 <div id="product-mobile-list" class="grid grid-cols-1 gap-2.5 md:hidden"></div>
@@ -480,6 +486,8 @@
     </div>
 
     <script>
+        const DEFAULT_SHEET_WEBHOOK = "https://script.google.com/macros/s/AKfycbzfm1Jcl6aEjyg0vQAZ6BrXIxz5u3rQnYmh24vNb7zSQDcpVT9c8-49HdoJx_5wce7d3Q/exec";
+
         const placeholderProdImg = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#0f172a"/><rect x="76" y="42" width="48" height="116" rx="10" fill="#1e293b" stroke="#6366f1" stroke-width="2.5"/><rect x="84" y="80" width="32" height="44" rx="4" fill="#312e81"/><text x="100" y="178" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="11" font-weight="bold">DROPCLOUD</text></svg>`);
         const defaultProfileImg = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#1e1b4b"/><circle cx="100" cy="100" r="64" fill="#4f46e5" opacity="0.35"/><path d="M55 125 Q70 85 100 95 Q130 70 148 115 Q162 125 150 140 L55 140 Z" fill="#c7d2fe"/><text x="100" y="172" text-anchor="middle" fill="#e0e7ff" font-family="sans-serif" font-size="16" font-weight="bold">DROPCLOUD</text></svg>`);
 
@@ -500,10 +508,14 @@
             { id: '7', name: "Baterai Sony VTC6 18650", category: "Aksesoris", hpp: 58000, price: 85000, memberPrice: 75000, stock: 10, image: "" }
         ];
 
+        const hasCustomDefaultWebhook = Boolean(DEFAULT_SHEET_WEBHOOK && DEFAULT_SHEET_WEBHOOK.startsWith("https://script.google.com/"));
         let themeConfig = JSON.parse(localStorage.getItem('dc_pro_theme')) || defaultTheme;
         let products = JSON.parse(localStorage.getItem('dc_pro_products')) || defaultProducts;
         let transactions = JSON.parse(localStorage.getItem('dc_pro_transactions')) || [];
-        let sheetWebhookUrl = localStorage.getItem('dc_sheet_webhook') || '';
+        let sheetWebhookUrl = localStorage.getItem('dc_sheet_webhook') || (hasCustomDefaultWebhook ? DEFAULT_SHEET_WEBHOOK : '');
+        let autoCsvEnabled = JSON.parse(localStorage.getItem('dc_auto_csv_catalog')) || false;
+        let lastAutoCsvAt = 0;
+
         let cart = [];
         let paymentMethod = 'Tunai';
         let isMemberMode = false;
@@ -515,7 +527,17 @@
 
         const formatRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
 
-        // ================= GOOGLE SPREADSHEET SYNC =================
+        // ================= GOOGLE SPREADSHEET & AUTO CSV =================
+        function applyAutoCsvUI() {
+            const el = document.getElementById('auto-csv-toggle');
+            if (el) el.checked = autoCsvEnabled;
+        }
+
+        function toggleAutoCsv() {
+            autoCsvEnabled = document.getElementById('auto-csv-toggle').checked;
+            localStorage.setItem('dc_auto_csv_catalog', JSON.stringify(autoCsvEnabled));
+        }
+
         function updateSheetStatusUI(stateText = '') {
             const badge = document.getElementById('sheet-status-badge');
             const detail = document.getElementById('sheet-sync-detail');
@@ -605,6 +627,11 @@
                 if (!isAuto) alert('Katalog produk masih kosong!');
                 return;
             }
+            if (isAuto) {
+                const now = Date.now();
+                if (now - lastAutoCsvAt < 1500) return;
+                lastAutoCsvAt = now;
+            }
             let csvContent = "ID;Nama Produk;Kategori;Modal (HPP);Harga Normal;Harga Member;Stok\n";
             products.forEach(p => {
                 const safeName = `"${String(p.name || '').replace(/"/g, '""')}"`;
@@ -614,7 +641,7 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.setAttribute("href", url);
-            link.setAttribute("download", `Katalog_Dropcloud_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.setAttribute("download", isAuto ? `Katalog_Dropcloud_Auto_${new Date().toISOString().slice(0, 10)}.csv` : `Katalog_Dropcloud_${new Date().toISOString().slice(0, 10)}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -810,14 +837,15 @@
             location.reload();
         }
 
-        function syncProductToStorage(product, isDelete = false, skipSheetSync = false) {
+        function syncProductToStorage(product, isDelete = false, skipSideEffects = false) {
             localStorage.setItem('dc_pro_products', JSON.stringify(products));
             if (db) {
                 if (isDelete) db.collection('dropcloud_products').doc(String(product.id)).delete();
                 else db.collection('dropcloud_products').doc(String(product.id)).set(product);
             }
-            if (!skipSheetSync && sheetWebhookUrl) {
-                syncCatalogToSpreadsheet(false);
+            if (!skipSideEffects) {
+                if (sheetWebhookUrl) syncCatalogToSpreadsheet(false);
+                if (autoCsvEnabled) exportCatalogCSV(true);
             }
         }
 
@@ -843,6 +871,7 @@
                     }
                 });
                 if (sheetWebhookUrl) syncCatalogToSpreadsheet(false);
+                if (autoCsvEnabled) exportCatalogCSV(true);
             }
 
             transactions = transactions.filter(t => String(t.id) !== String(trxId));
@@ -885,6 +914,7 @@
 
             if (tabName === 'products') {
                 updateSheetStatusUI();
+                applyAutoCsvUI();
                 renderProductTable();
             }
             if (tabName === 'history') renderHistoryTable();
@@ -1092,6 +1122,7 @@
                 }
             });
             if (sheetWebhookUrl) syncCatalogToSpreadsheet(false);
+            if (autoCsvEnabled) exportCatalogCSV(true);
 
             const trx = {
                 id: 'DC-' + Date.now().toString().slice(-6),
@@ -1367,8 +1398,15 @@
 
         applyTheme();
         updateSheetStatusUI();
+        applyAutoCsvUI();
         initCloud();
         renderProducts();
+
+        window.addEventListener('load', () => {
+            if (sheetWebhookUrl) {
+                syncCatalogToSpreadsheet(false);
+            }
+        });
     </script>
 </body>
 </html>
