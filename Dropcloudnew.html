@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0f172a">
-    <title>DROPCLOUD POS - Mobile & Desktop</title>
+    <title>DROPCLOUD POS - Spreadsheet & Cloud</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -25,7 +25,6 @@
     </style>
 </head>
 <body id="app-body" class="bg-slate-950 text-slate-100 font-sans h-dvh flex flex-col overflow-hidden bg-cover bg-center bg-no-repeat select-none">
-    <!-- Overlay gelap agar desain slate tetap nyaman dibaca saat memakai background gambar -->
     <div id="bg-overlay" class="fixed inset-0 bg-slate-950/85 pointer-events-none z-0"></div>
 
     <!-- TOP BAR -->
@@ -38,10 +37,10 @@
                 </span>
             </div>
             <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                     <h1 id="brand-name-display" class="font-bold text-sm md:text-lg tracking-wide text-white truncate">DROPCLOUD <span class="text-indigo-400">POS</span></h1>
-                    <span id="cloud-status-badge" class="text-[9px] md:text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 font-semibold shrink-0">
-                        Local
+                    <span id="sheet-status-badge" onclick="openSheetModal()" class="cursor-pointer text-[9px] md:text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-semibold shrink-0">
+                        Sheet Off
                     </span>
                 </div>
                 <p id="brand-sub-display" class="text-[11px] text-slate-400 truncate">Vapestore Management & Profit System</p>
@@ -61,8 +60,11 @@
             </button>
         </div>
 
-        <!-- Tombol Cepat Profil & Cloud -->
+        <!-- Tombol Cepat Spreadsheet, Profil & Cloud -->
         <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openSheetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 w-9 h-9 md:w-auto md:px-3 md:py-2 rounded-lg text-xs md:text-sm border border-slate-700 flex items-center justify-center" title="Sambungkan Google Spreadsheet">
+                <i class="fas fa-table md:mr-1.5"></i><span class="hidden md:inline">Sheet</span>
+            </button>
             <button onclick="openProfileModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 w-9 h-9 md:w-auto md:px-3 md:py-2 rounded-lg text-xs md:text-sm border border-slate-700 flex items-center justify-center" title="Profil & Background">
                 <i class="fas fa-image text-indigo-400 md:mr-1.5"></i><span class="hidden md:inline">Tema</span>
             </button>
@@ -77,9 +79,7 @@
 
         <!-- TAB 1: KASIR & KATALOG -->
         <main id="tab-pos" class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-            <!-- Katalog -->
             <div class="w-full md:w-2/3 flex-1 min-h-0 flex flex-col p-3 md:p-4 border-b md:border-b-0 md:border-r border-slate-800 overflow-hidden">
-                <!-- Search + Filter + Kontrol HP -->
                 <div class="space-y-2 mb-2.5 shrink-0">
                     <div class="flex gap-2">
                         <div class="relative flex-1">
@@ -97,7 +97,6 @@
                         </select>
                     </div>
 
-                    <!-- Baris Kontrol Cepat HP -->
                     <div class="flex md:hidden items-center justify-between gap-2 bg-slate-900/95 border border-slate-800 rounded-xl px-3 py-1.5">
                         <label class="flex items-center cursor-pointer gap-2">
                             <span class="text-xs font-semibold text-amber-400"><i class="fas fa-crown mr-1"></i>Member</span>
@@ -113,13 +112,11 @@
                     </div>
                 </div>
 
-                <!-- Grid Produk -->
                 <div id="product-grid" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 overflow-y-auto pr-0.5 pb-3 content-start"></div>
             </div>
 
-            <!-- Panel Keranjang (Sidebar di Desktop, Fullscreen Overlay di HP) -->
+            <!-- Panel Keranjang -->
             <aside id="cart-panel" class="hidden md:flex fixed md:static inset-0 z-40 md:z-auto w-full md:w-1/3 bg-slate-950 md:bg-slate-900/95 flex-col h-dvh md:h-full overflow-hidden">
-                <!-- Header Keranjang -->
                 <div class="p-3 border-b border-slate-800 flex justify-between items-center bg-slate-900 shrink-0">
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="closeMobileCartDrawer()" class="md:hidden bg-slate-800 text-slate-200 w-8 h-8 rounded-lg flex items-center justify-center">
@@ -136,12 +133,10 @@
                     </label>
                 </div>
 
-                <!-- List Item (Scrollable dengan min-h-0 agar tidak mendorong tombol checkout ke bawah) -->
                 <div id="cart-items" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
                     <div class="text-center text-slate-500 mt-8 text-xs">Belum ada item dipilih</div>
                 </div>
 
-                <!-- Ringkasan & Tombol Checkout (Selalu terlihat & bebas tumpang tindih) -->
                 <div class="p-3 md:p-4 bg-slate-950 border-t border-slate-800 space-y-2 shrink-0 pb-4 md:pb-4">
                     <div class="flex justify-between items-center text-xs text-slate-400">
                         <span>Subtotal (<span id="cart-total-items">0</span> item)</span>
@@ -185,23 +180,43 @@
             </aside>
         </main>
 
-        <!-- TAB 2: PRODUK & GAMBAR -->
+        <!-- TAB 2: PRODUK & GAMBAR + SINKRON SPREADSHEET -->
         <main id="tab-products" class="hidden flex-1 min-h-0 p-3.5 md:p-6 overflow-y-auto pb-6">
-            <div class="max-w-6xl mx-auto">
-                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <div class="max-w-6xl mx-auto space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3">
                     <div>
                         <h2 class="text-base md:text-xl font-bold">Produk, Gambar, HPP & Member</h2>
-                        <p class="text-xs text-slate-400">Atur foto produk, modal HPP, harga normal, harga member & stok</p>
+                        <p class="text-xs text-slate-400">Katalog otomatis tersinkron ke Google Spreadsheet setiap ada perubahan</p>
                     </div>
-                    <button type="button" onclick="openProductModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold">
-                        <i class="fas fa-plus mr-1.5"></i>Tambah Produk
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="syncCatalogToSpreadsheet(true)" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold">
+                            <i class="fas fa-table mr-1.5"></i>Kirim ke Sheet
+                        </button>
+                        <button type="button" onclick="exportCatalogCSV(false)" class="bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-indigo-500/40 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold">
+                            <i class="fas fa-file-export mr-1.5"></i>CSV
+                        </button>
+                        <button type="button" onclick="openProductModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold">
+                            <i class="fas fa-plus mr-1.5"></i>Tambah Produk
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Baris Status Sinkronisasi Spreadsheet -->
+                <div class="bg-slate-900/95 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs">
+                        <i class="fas fa-table text-emerald-400"></i>
+                        <div>
+                            <span class="font-semibold text-slate-100">Sinkronisasi Otomatis Google Spreadsheet</span>
+                            <span id="sheet-sync-detail" class="block text-[11px] text-slate-400">Belum terhubung — klik tombol Atur Link Sheet untuk menyambungkan</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openSheetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                        Atur Link Sheet
                     </button>
                 </div>
 
-                <!-- Tampilan Kartu di HP -->
                 <div id="product-mobile-list" class="grid grid-cols-1 gap-2.5 md:hidden"></div>
 
-                <!-- Tampilan Tabel di Desktop -->
                 <div class="hidden md:block bg-slate-900/95 rounded-xl border border-slate-800 overflow-x-auto">
                     <table class="w-full text-left text-sm whitespace-nowrap">
                         <thead class="bg-slate-800/80 text-slate-300 border-b border-slate-800">
@@ -228,7 +243,7 @@
                 <div class="flex flex-wrap justify-between items-center gap-2.5">
                     <div>
                         <h2 class="text-base md:text-xl font-bold">Laporan Keuangan & Laba Bersih</h2>
-                        <p class="text-xs text-slate-400">Rekap omzet, HPP, laba bersih & ekspor pembukuan</p>
+                        <p class="text-xs text-slate-400">Setiap transaksi otomatis tercatat ke sheet Penjualan jika terhubung</p>
                     </div>
                     <button type="button" onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold shadow">
                         <i class="fas fa-file-excel mr-1.5"></i>Export CSV
@@ -250,10 +265,8 @@
                     </div>
                 </div>
 
-                <!-- Riwayat Kartu di HP -->
                 <div id="history-mobile-list" class="space-y-2.5 md:hidden"></div>
 
-                <!-- Riwayat Tabel di Desktop -->
                 <div class="hidden md:block bg-slate-900/95 rounded-xl border border-slate-800 overflow-x-auto">
                     <table class="w-full text-left text-sm whitespace-nowrap">
                         <thead class="bg-slate-800/80 text-slate-300 border-b border-slate-800">
@@ -275,7 +288,7 @@
         </main>
     </div>
 
-    <!-- BOTTOM NAVIGATION BAR (Khusus HP < md) -->
+    <!-- BOTTOM NAVIGATION BAR (HP) -->
     <nav class="md:hidden relative z-30 bg-slate-900/98 border-t border-slate-800 grid grid-cols-3 shrink-0">
         <button type="button" onclick="switchTab('pos')" id="mnav-pos" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-indigo-400 font-semibold text-[11px]">
             <i class="fas fa-cash-register text-base"></i>
@@ -290,6 +303,30 @@
             <span>Laporan</span>
         </button>
     </nav>
+
+    <!-- MODAL SAMBUNGKAN GOOGLE SPREADSHEET -->
+    <div id="sheet-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="text-base font-bold text-emerald-400"><i class="fas fa-table mr-2"></i>Sambungkan Google Spreadsheet</h3>
+                <button type="button" onclick="closeSheetModal()" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Tempelkan <b>URL Web App Google Apps Script</b> (berakhiran <code class="text-emerald-300">/exec</code>). Setelah tersambung, setiap perubahan produk/stok dan setiap transaksi selesai akan langsung terkirim ke tab <b>Katalog</b> dan <b>Penjualan</b> di Google Sheets Anda.
+            </p>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">URL Web App Apps Script (/exec)</label>
+                <input type="url" id="sheet-webhook-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-500">
+            </div>
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+                <button type="button" onclick="disconnectSheet()" class="text-xs text-rose-400 hover:underline">Putuskan Sheet</button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeSheetModal()" class="px-3 py-2 bg-slate-800 rounded-lg text-xs">Tutup</button>
+                    <button type="button" onclick="saveSheetWebhook()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">Simpan & Sinkronkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL PROFIL & BACKGROUND -->
     <div id="profile-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
@@ -466,6 +503,7 @@
         let themeConfig = JSON.parse(localStorage.getItem('dc_pro_theme')) || defaultTheme;
         let products = JSON.parse(localStorage.getItem('dc_pro_products')) || defaultProducts;
         let transactions = JSON.parse(localStorage.getItem('dc_pro_transactions')) || [];
+        let sheetWebhookUrl = localStorage.getItem('dc_sheet_webhook') || '';
         let cart = [];
         let paymentMethod = 'Tunai';
         let isMemberMode = false;
@@ -477,6 +515,113 @@
 
         const formatRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
 
+        // ================= GOOGLE SPREADSHEET SYNC =================
+        function updateSheetStatusUI(stateText = '') {
+            const badge = document.getElementById('sheet-status-badge');
+            const detail = document.getElementById('sheet-sync-detail');
+            if (!sheetWebhookUrl) {
+                badge.className = "cursor-pointer text-[9px] md:text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-semibold shrink-0";
+                badge.innerHTML = 'Sheet Off';
+                if (detail) detail.textContent = 'Belum terhubung — klik tombol Atur Link Sheet untuk menyambungkan';
+                return;
+            }
+            badge.className = "cursor-pointer text-[9px] md:text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold shrink-0";
+            badge.innerHTML = `<i class="fas fa-table mr-1"></i>${stateText || 'Sheet Live'}`;
+            if (detail) {
+                detail.textContent = stateText
+                    ? `Status Spreadsheet: ${stateText}`
+                    : 'Terhubung: Katalog & Penjualan otomatis terkirim ke Google Sheets';
+            }
+        }
+
+        function openSheetModal() {
+            document.getElementById('sheet-webhook-input').value = sheetWebhookUrl;
+            document.getElementById('sheet-modal').classList.remove('hidden');
+        }
+        function closeSheetModal() { document.getElementById('sheet-modal').classList.add('hidden'); }
+
+        function saveSheetWebhook() {
+            const url = document.getElementById('sheet-webhook-input').value.trim();
+            if (!url || !url.startsWith('https://script.google.com/')) {
+                alert('Masukkan URL Google Apps Script yang valid (diawali https://script.google.com/...)');
+                return;
+            }
+            sheetWebhookUrl = url;
+            localStorage.setItem('dc_sheet_webhook', sheetWebhookUrl);
+            closeSheetModal();
+            updateSheetStatusUI('Menyambungkan...');
+            syncCatalogToSpreadsheet(true);
+        }
+
+        function disconnectSheet() {
+            sheetWebhookUrl = '';
+            localStorage.removeItem('dc_sheet_webhook');
+            updateSheetStatusUI();
+            closeSheetModal();
+        }
+
+        async function sendPayloadToSheet(payload, showAlert = false) {
+            if (!sheetWebhookUrl) {
+                if (showAlert) openSheetModal();
+                return;
+            }
+            try {
+                updateSheetStatusUI('Mengirim...');
+                await fetch(sheetWebhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                updateSheetStatusUI(`Terkirim ${timeStr}`);
+                if (showAlert) alert('Data berhasil dikirim ke Google Spreadsheet!');
+            } catch (err) {
+                console.error('Spreadsheet sync error:', err);
+                updateSheetStatusUI('Gagal Kirim');
+                if (showAlert) alert('Gagal mengirim ke Google Spreadsheet. Periksa koneksi internet atau URL Web App Anda.');
+            }
+        }
+
+        function syncCatalogToSpreadsheet(showAlert = false) {
+            const cleanProducts = products.map(p => ({
+                id: p.id,
+                name: p.name,
+                category: p.category,
+                hpp: p.hpp || 0,
+                price: p.price || 0,
+                memberPrice: p.memberPrice || p.price || 0,
+                stock: p.stock || 0
+            }));
+            sendPayloadToSheet({ type: 'sync_catalog', products: cleanProducts }, showAlert);
+        }
+
+        function syncTransactionToSpreadsheet(trx) {
+            sendPayloadToSheet({ type: 'new_transaction', transaction: trx }, false);
+        }
+
+        function exportCatalogCSV(isAuto = false) {
+            if (products.length === 0) {
+                if (!isAuto) alert('Katalog produk masih kosong!');
+                return;
+            }
+            let csvContent = "ID;Nama Produk;Kategori;Modal (HPP);Harga Normal;Harga Member;Stok\n";
+            products.forEach(p => {
+                const safeName = `"${String(p.name || '').replace(/"/g, '""')}"`;
+                csvContent += [p.id, safeName, p.category || '-', p.hpp || 0, p.price || 0, p.memberPrice || p.price || 0, p.stock || 0].join(";") + "\n";
+            });
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Katalog_Dropcloud_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // ================= MOBILE DRAWER & MEMBER =================
         function openMobileCartDrawer() {
             const panel = document.getElementById('cart-panel');
             panel.classList.remove('hidden');
@@ -498,6 +643,7 @@
             renderCart();
         }
 
+        // ================= THEME & PROFIL =================
         function applyTheme() {
             const rawName = (themeConfig.brandName || defaultTheme.brandName).trim();
             const parts = rawName.split(/\s+/);
@@ -602,6 +748,7 @@
             }
         }
 
+        // ================= FIREBASE CLOUD =================
         function initCloud() {
             const savedConfig = localStorage.getItem('dc_firebase_config');
             if (!savedConfig) return;
@@ -609,10 +756,6 @@
                 const config = JSON.parse(savedConfig);
                 if (!firebase.apps.length) firebase.initializeApp(config);
                 db = firebase.firestore();
-
-                const badge = document.getElementById('cloud-status-badge');
-                badge.className = "text-[9px] md:text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold shrink-0";
-                badge.innerHTML = '<i class="fas fa-cloud mr-1"></i>Cloud';
 
                 db.collection('dropcloud_settings').doc('profile').onSnapshot(doc => {
                     if (doc.exists) {
@@ -667,17 +810,23 @@
             location.reload();
         }
 
-        function syncProductToStorage(product, isDelete = false) {
+        function syncProductToStorage(product, isDelete = false, skipSheetSync = false) {
             localStorage.setItem('dc_pro_products', JSON.stringify(products));
             if (db) {
                 if (isDelete) db.collection('dropcloud_products').doc(String(product.id)).delete();
                 else db.collection('dropcloud_products').doc(String(product.id)).set(product);
+            }
+            if (!skipSheetSync && sheetWebhookUrl) {
+                syncCatalogToSpreadsheet(false);
             }
         }
 
         function syncTransactionToStorage(trx) {
             localStorage.setItem('dc_pro_transactions', JSON.stringify(transactions));
             if (db) db.collection('dropcloud_transactions').doc(String(trx.id)).set(trx);
+            if (sheetWebhookUrl) {
+                syncTransactionToSpreadsheet(trx);
+            }
         }
 
         function deleteTransaction(trxId) {
@@ -690,9 +839,10 @@
                     const prod = products.find(p => String(p.id) === String(item.id));
                     if (prod) {
                         prod.stock = (Number(prod.stock) || 0) + (Number(item.qty) || 0);
-                        syncProductToStorage(prod);
+                        syncProductToStorage(prod, false, true);
                     }
                 });
+                if (sheetWebhookUrl) syncCatalogToSpreadsheet(false);
             }
 
             transactions = transactions.filter(t => String(t.id) !== String(trxId));
@@ -704,6 +854,7 @@
             renderProductTable();
         }
 
+        // ================= TABS =================
         function switchTab(tabName) {
             closeMobileCartDrawer();
             ['pos', 'products', 'history'].forEach(t => {
@@ -732,10 +883,14 @@
                 activeM.classList.remove('text-slate-400');
             }
 
-            if (tabName === 'products') renderProductTable();
+            if (tabName === 'products') {
+                updateSheetStatusUI();
+                renderProductTable();
+            }
             if (tabName === 'history') renderHistoryTable();
         }
 
+        // ================= KATALOG & KASIR =================
         function renderProducts() {
             const grid = document.getElementById('product-grid');
             const search = document.getElementById('search-input').value.toLowerCase();
@@ -933,9 +1088,10 @@
                 const prod = products.find(p => String(p.id) === String(item.id));
                 if (prod) {
                     prod.stock -= item.qty;
-                    syncProductToStorage(prod);
+                    syncProductToStorage(prod, false, true);
                 }
             });
+            if (sheetWebhookUrl) syncCatalogToSpreadsheet(false);
 
             const trx = {
                 id: 'DC-' + Date.now().toString().slice(-6),
@@ -1206,9 +1362,11 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            URL.revokeObjectURL(url);
         }
 
         applyTheme();
+        updateSheetStatusUI();
         initCloud();
         renderProducts();
     </script>
