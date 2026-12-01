@@ -30,7 +30,7 @@
 <body id="app-body" class="bg-[#f3f6f8] text-slate-800 h-dvh flex overflow-hidden bg-cover bg-center bg-no-repeat select-none">
     <div id="bg-overlay" class="fixed inset-0 bg-[#f3f6f8]/90 pointer-events-none z-0 hidden"></div>
 
-    <!-- SIDEBAR KIRI (DESKTOP) - GAYA POSYMART TEAL -->
+    <!-- SIDEBAR KIRI (DESKTOP) -->
     <aside class="hidden md:flex relative z-20 w-60 bg-[#1e7878] text-white flex-col justify-between shrink-0 shadow-lg">
         <div>
             <!-- Brand Header -->
@@ -60,6 +60,10 @@
                 </button>
 
                 <div class="pt-3 mt-3 border-t border-white/15 space-y-1.5">
+                    <a href="katalog.html" target="_blank" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition">
+                        <span class="flex items-center gap-3"><i class="fas fa-store w-4 text-center"></i>Web Pelanggan</span>
+                        <i class="fas fa-external-link-alt text-[10px] text-teal-100"></i>
+                    </a>
                     <button type="button" onclick="openSheetModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-teal-50 hover:bg-white/10 text-sm transition">
                         <span class="flex items-center gap-3"><i class="fas fa-table w-4 text-center"></i>Google Sheet</span>
                         <span id="sheet-sidebar-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
@@ -107,7 +111,6 @@
         <!-- TOP HEADER BAR -->
         <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 md:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
-                <!-- Avatar Mobile -->
                 <img id="mobile-brand-img" onclick="openProfileModal()" src="" alt="Profil" class="md:hidden w-9 h-9 rounded-full object-cover border border-teal-600/40 shrink-0 cursor-pointer">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
@@ -121,14 +124,16 @@
             </div>
 
             <!-- Search Bar & Quick Actions -->
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2">
                 <div class="relative hidden sm:block w-56 lg:w-72">
                     <i class="fas fa-search absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
                     <input type="text" id="search-input" onkeyup="renderProducts()" placeholder="Cari liquid, pod, coil..."
                         class="w-full bg-slate-100 border border-slate-200/80 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#1e7878] transition">
                 </div>
 
-                <!-- Tombol Cepat Mobile -->
+                <a href="katalog.html" target="_blank" class="w-9 h-9 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#1e7878] border border-teal-200 flex items-center justify-center transition" title="Buka Web Pelanggan">
+                    <i class="fas fa-store text-xs"></i>
+                </a>
                 <button type="button" onclick="openSheetModal()" class="md:hidden w-9 h-9 rounded-xl bg-teal-50 text-[#1e7878] border border-teal-200 flex items-center justify-center" title="Google Sheet">
                     <i class="fas fa-table text-xs"></i>
                 </button>
@@ -142,7 +147,7 @@
             </div>
         </header>
 
-        <!-- 4 KARTU RINGKASAN KPI (SEPERTI POSYMART) -->
+        <!-- 4 KARTU RINGKASAN KPI -->
         <section class="px-4 md:px-6 pt-3.5 pb-1 shrink-0">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-3.5">
                 <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-xs flex items-center gap-3">
@@ -187,7 +192,7 @@
             </div>
         </section>
 
-        <!-- TAB 1: KASIR & KATALOG (CURRENT SALE DI KIRI, PRODUK DI KANAN SEPERTI GAMBAR) -->
+        <!-- TAB 1: KASIR & KATALOG -->
         <main id="tab-pos" class="flex-1 min-h-0 flex flex-col md:flex-row gap-3.5 p-4 md:px-6 md:py-3.5 overflow-hidden">
 
             <!-- PANEL KIRI: CURRENT SALE / KERANJANG -->
@@ -200,7 +205,6 @@
                         <h2 class="font-bold text-base text-slate-800">Current Sale</h2>
                     </div>
 
-                    <!-- Toggle Harga Member -->
                     <label class="flex items-center cursor-pointer gap-2 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/80">
                         <span class="text-[11px] font-bold text-amber-700"><i class="fas fa-crown mr-1"></i>Member</span>
                         <input type="checkbox" id="member-toggle-desktop" onchange="syncMemberToggle('desktop')" class="sr-only peer">
@@ -208,12 +212,10 @@
                     </label>
                 </div>
 
-                <!-- Daftar Item Keranjang -->
                 <div id="cart-items" class="flex-1 min-h-0 overflow-y-auto px-4 py-2 divide-y divide-slate-100">
                     <div class="text-center text-slate-400 mt-12 text-xs">Belum ada produk dipilih</div>
                 </div>
 
-                <!-- Ringkasan Pembayaran -->
                 <div class="p-4 bg-slate-50/90 border-t border-slate-200/70 space-y-2.5 shrink-0">
                     <div class="flex justify-between items-center text-xs text-slate-500">
                         <span>Subtotal (<span id="cart-total-items">0</span> item)</span>
@@ -231,7 +233,6 @@
                         <span id="cart-total-price" class="text-lg font-extrabold text-slate-900">Rp 0</span>
                     </div>
 
-                    <!-- Metode Bayar -->
                     <div class="grid grid-cols-2 gap-2 pt-0.5">
                         <button type="button" onclick="setPaymentMethod('Tunai')" id="pay-tunai" class="bg-[#1e7878] text-white py-2 rounded-xl text-xs font-semibold transition">
                             <i class="fas fa-money-bill-wave mr-1"></i> Tunai
@@ -253,7 +254,6 @@
                         </div>
                     </div>
 
-                    <!-- Tombol Clear Cart & Pay (Seperti Referensi) -->
                     <div class="grid grid-cols-5 gap-2 pt-1">
                         <button type="button" onclick="clearCart()" class="col-span-2 bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 font-semibold py-2.5 rounded-xl text-xs transition">
                             Clear Cart
@@ -267,7 +267,6 @@
 
             <!-- PANEL KANAN: FILTER PILL KATEGORI + GRID PRODUK -->
             <div class="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex flex-col p-3.5 md:p-4 overflow-hidden">
-                <!-- Search Mobile -->
                 <div class="sm:hidden mb-2.5 shrink-0">
                     <div class="relative">
                         <i class="fas fa-search absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
@@ -276,7 +275,6 @@
                     </div>
                 </div>
 
-                <!-- Category Pill Tabs (All, Freebase, Salt Nic, Device, Coil, Aksesoris) -->
                 <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 shrink-0 overflow-x-auto">
                     <div id="category-pills" class="flex items-center gap-1.5">
                         <button type="button" onclick="selectCategoryPill('ALL')" data-cat="ALL" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1e7878] text-white transition whitespace-nowrap">All</button>
@@ -287,7 +285,6 @@
                         <button type="button" onclick="selectCategoryPill('Aksesoris')" data-cat="Aksesoris" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 transition whitespace-nowrap">Aksesoris</button>
                     </div>
 
-                    <!-- Mobile Member Toggle -->
                     <label class="md:hidden flex items-center cursor-pointer gap-1.5 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 shrink-0">
                         <span class="text-[11px] font-bold text-amber-700">Member</span>
                         <input type="checkbox" id="member-toggle-mobile" onchange="syncMemberToggle('mobile')" class="sr-only peer">
@@ -295,10 +292,8 @@
                     </label>
                 </div>
 
-                <!-- Grid Kartu Produk -->
                 <div id="product-grid" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 overflow-y-auto pr-0.5 pb-12 md:pb-2 content-start"></div>
 
-                <!-- Bar Keranjang Mengambang (Khusus Mobile) -->
                 <div class="md:hidden pt-2 border-t border-slate-100 shrink-0">
                     <button type="button" onclick="openMobileCartDrawer()" class="w-full bg-[#1e7878] text-white font-bold py-2.5 px-4 rounded-xl shadow flex justify-between items-center text-xs">
                         <span><i class="fas fa-shopping-bag mr-1.5"></i><span id="mobile-cart-badge">0 item</span> dipilih</span>
@@ -329,7 +324,6 @@
                     </div>
                 </div>
 
-                <!-- Baris Status Sinkronisasi Spreadsheet & Auto CSV -->
                 <div class="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-xs">
                     <div class="flex items-center gap-2.5 text-xs">
                         <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -658,7 +652,6 @@
 
         const formatRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
 
-        // ================= KPI DASHBOARD =================
         function updateDashboardKPIs() {
             let sumRevenue = 0, sumHpp = 0, sumProfit = 0;
             transactions.forEach(t => {
@@ -676,7 +669,6 @@
             document.getElementById('kpi-stock').innerText = `${totalStockUnits} Unit`;
         }
 
-        // ================= GOOGLE SPREADSHEET & AUTO CSV =================
         function applyAutoCsvUI() {
             const el = document.getElementById('auto-csv-toggle');
             if (el) el.checked = autoCsvEnabled;
@@ -804,7 +796,6 @@
             URL.revokeObjectURL(url);
         }
 
-        // ================= CATEGORY PILLS & SEARCH =================
         function selectCategoryPill(cat) {
             selectedCategory = cat;
             document.querySelectorAll('.cat-pill').forEach(btn => {
@@ -823,7 +814,6 @@
             renderProducts();
         }
 
-        // ================= MOBILE DRAWER & MEMBER =================
         function openMobileCartDrawer() {
             const panel = document.getElementById('cart-panel');
             panel.classList.remove('hidden');
@@ -845,7 +835,6 @@
             renderCart();
         }
 
-        // ================= THEME & PROFIL =================
         function applyTheme() {
             const rawName = (themeConfig.brandName || defaultTheme.brandName).trim();
             document.getElementById('sidebar-brand-title').innerText = rawName;
@@ -953,7 +942,6 @@
             }
         }
 
-        // ================= FIREBASE CLOUD =================
         function initCloud() {
             const savedConfig = localStorage.getItem('dc_firebase_config');
             if (!savedConfig) return;
@@ -1066,7 +1054,6 @@
             updateDashboardKPIs();
         }
 
-        // ================= TABS =================
         function switchTab(tabName) {
             closeMobileCartDrawer();
             ['pos', 'products', 'history'].forEach(t => {
@@ -1101,7 +1088,6 @@
             if (tabName === 'history') renderHistoryTable();
         }
 
-        // ================= KATALOG & KASIR =================
         function renderProducts() {
             const grid = document.getElementById('product-grid');
             const search = document.getElementById('search-input').value.toLowerCase();
