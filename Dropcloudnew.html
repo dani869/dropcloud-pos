@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0f172a">
-    <title>DROPCLOUD POS - Spreadsheet & Cloud</title>
+    <meta name="theme-color" content="#1f7a7a">
+    <title>DROPCLOUD POS - Vapestore Management System</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
         @media print {
             body * { visibility: hidden; }
             #receipt-print-area, #receipt-print-area * { visibility: visible; }
@@ -20,202 +22,330 @@
             .no-print { display: none !important; }
         }
         ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
-<body id="app-body" class="bg-slate-950 text-slate-100 font-sans h-dvh flex flex-col overflow-hidden bg-cover bg-center bg-no-repeat select-none">
-    <div id="bg-overlay" class="fixed inset-0 bg-slate-950/85 pointer-events-none z-0"></div>
+<body id="app-body" class="bg-[#f3f6f8] text-slate-800 h-dvh flex overflow-hidden bg-cover bg-center bg-no-repeat select-none">
+    <div id="bg-overlay" class="fixed inset-0 bg-[#f3f6f8]/90 pointer-events-none z-0 hidden"></div>
 
-    <!-- TOP BAR -->
-    <header class="relative z-20 bg-slate-900/95 border-b border-slate-800 px-3.5 md:px-6 py-2.5 flex justify-between items-center gap-2 shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-            <div class="relative cursor-pointer shrink-0" onclick="openProfileModal()" title="Ganti Foto Profil & Background">
-                <img id="brand-profile-img" src="" alt="Profil Dropcloud" class="w-10 h-10 md:w-11 md:h-11 rounded-xl object-cover border border-indigo-400/60 bg-slate-800 shadow">
-                <span class="absolute -bottom-1 -right-1 bg-indigo-600 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full">
-                    EDIT
-                </span>
-            </div>
-            <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                    <h1 id="brand-name-display" class="font-bold text-sm md:text-lg tracking-wide text-white truncate">DROPCLOUD <span class="text-indigo-400">POS</span></h1>
-                    <span id="sheet-status-badge" onclick="openSheetModal()" class="cursor-pointer text-[9px] md:text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-semibold shrink-0">
-                        Sheet Off
-                    </span>
+    <!-- SIDEBAR KIRI (DESKTOP) - GAYA POSYMART TEAL -->
+    <aside class="hidden md:flex relative z-20 w-60 bg-[#1e7878] text-white flex-col justify-between shrink-0 shadow-lg">
+        <div>
+            <!-- Brand Header -->
+            <div class="px-5 py-5 flex items-center gap-3 border-b border-white/15">
+                <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                    <i class="fas fa-shopping-bag text-base"></i>
                 </div>
-                <p id="brand-sub-display" class="text-[11px] text-slate-400 truncate">Vapestore Management & Profit System</p>
+                <div class="min-w-0">
+                    <h1 id="sidebar-brand-title" class="font-bold text-base tracking-tight text-white truncate">Dropcloud POS</h1>
+                    <p class="text-[11px] text-teal-100/80 truncate">Vapestore System</p>
+                </div>
             </div>
+
+            <!-- Menu Navigasi Utama -->
+            <nav class="p-3.5 space-y-1.5">
+                <button type="button" onclick="switchTab('pos')" id="btn-tab-pos" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white text-[#1e7878] font-semibold text-sm shadow-sm transition">
+                    <i class="fas fa-th-large w-4 text-center"></i>
+                    <span>Kasir (POS)</span>
+                </button>
+                <button type="button" onclick="switchTab('products')" id="btn-tab-products" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-teal-50 hover:bg-white/10 font-medium text-sm transition">
+                    <i class="fas fa-box-open w-4 text-center"></i>
+                    <span>Produk & Stok</span>
+                </button>
+                <button type="button" onclick="switchTab('history')" id="btn-tab-history" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-teal-50 hover:bg-white/10 font-medium text-sm transition">
+                    <i class="fas fa-chart-bar w-4 text-center"></i>
+                    <span>Laporan Laba</span>
+                </button>
+
+                <div class="pt-3 mt-3 border-t border-white/15 space-y-1.5">
+                    <button type="button" onclick="openSheetModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-teal-50 hover:bg-white/10 text-sm transition">
+                        <span class="flex items-center gap-3"><i class="fas fa-table w-4 text-center"></i>Google Sheet</span>
+                        <span id="sheet-sidebar-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+                    </button>
+                    <button type="button" onclick="openCloudModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-teal-50 hover:bg-white/10 text-sm transition">
+                        <i class="fas fa-cloud w-4 text-center"></i>
+                        <span>Cloud Sync</span>
+                    </button>
+                    <button type="button" onclick="openProfileModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-teal-50 hover:bg-white/10 text-sm transition">
+                        <i class="fas fa-cog w-4 text-center"></i>
+                        <span>Pengaturan Toko</span>
+                    </button>
+                </div>
+            </nav>
         </div>
 
-        <!-- Navigasi Desktop -->
-        <div class="hidden md:flex items-center gap-2">
-            <button onclick="switchTab('pos')" id="btn-tab-pos" class="tab-btn bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium transition">
-                <i class="fas fa-cash-register mr-1.5"></i>Kasir
-            </button>
-            <button onclick="switchTab('products')" id="btn-tab-products" class="tab-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-lg text-sm font-medium transition">
-                <i class="fas fa-boxes mr-1.5"></i>Produk & Gambar
-            </button>
-            <button onclick="switchTab('history')" id="btn-tab-history" class="tab-btn bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-lg text-sm font-medium transition">
-                <i class="fas fa-chart-line mr-1.5"></i>Laporan Laba
-            </button>
-        </div>
+        <!-- Bagian Bawah Sidebar: Help Card & Profil Toko -->
+        <div class="p-3.5 space-y-3">
+            <div class="bg-white/12 rounded-2xl p-3.5 flex items-center gap-3 border border-white/10">
+                <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                    <i class="fas fa-sync-alt text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold text-white">Sync Otomatis</p>
+                    <p id="sheet-sidebar-status" class="text-[11px] text-teal-100/85 truncate">Menunggu koneksi...</p>
+                </div>
+            </div>
 
-        <!-- Tombol Cepat Spreadsheet, Profil & Cloud -->
-        <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="openSheetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 w-9 h-9 md:w-auto md:px-3 md:py-2 rounded-lg text-xs md:text-sm border border-slate-700 flex items-center justify-center" title="Sambungkan Google Spreadsheet">
-                <i class="fas fa-table md:mr-1.5"></i><span class="hidden md:inline">Sheet</span>
-            </button>
-            <button onclick="openProfileModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 w-9 h-9 md:w-auto md:px-3 md:py-2 rounded-lg text-xs md:text-sm border border-slate-700 flex items-center justify-center" title="Profil & Background">
-                <i class="fas fa-image text-indigo-400 md:mr-1.5"></i><span class="hidden md:inline">Tema</span>
-            </button>
-            <button onclick="openCloudModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 w-9 h-9 md:w-auto md:px-3 md:py-2 rounded-lg text-xs md:text-sm border border-slate-700 flex items-center justify-center" title="Cloud Sync">
-                <i class="fas fa-cloud-upload-alt text-indigo-400 md:mr-1.5"></i><span class="hidden md:inline">Cloud</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- AREA KONTEN UTAMA -->
-    <div class="relative z-10 flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-
-        <!-- TAB 1: KASIR & KATALOG -->
-        <main id="tab-pos" class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-            <div class="w-full md:w-2/3 flex-1 min-h-0 flex flex-col p-3 md:p-4 border-b md:border-b-0 md:border-r border-slate-800 overflow-hidden">
-                <div class="space-y-2 mb-2.5 shrink-0">
-                    <div class="flex gap-2">
-                        <div class="relative flex-1">
-                            <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                            <input type="text" id="search-input" onkeyup="renderProducts()" placeholder="Cari liquid, pod, coil..." 
-                                class="w-full bg-slate-900/95 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs md:text-sm focus:outline-none focus:border-indigo-500">
-                        </div>
-                        <select id="category-filter" onchange="renderProducts()" class="bg-slate-900/95 border border-slate-700 rounded-xl px-2.5 py-2 text-xs md:text-sm focus:outline-none focus:border-indigo-500 max-w-[120px] md:max-w-none">
-                            <option value="ALL">Semua</option>
-                            <option value="Freebase">Freebase</option>
-                            <option value="Salt Nic">Salt Nic</option>
-                            <option value="Device">Device / Pod</option>
-                            <option value="Coil/Cartridge">Coil & Cat</option>
-                            <option value="Aksesoris">Aksesoris</option>
-                        </select>
-                    </div>
-
-                    <div class="flex md:hidden items-center justify-between gap-2 bg-slate-900/95 border border-slate-800 rounded-xl px-3 py-1.5">
-                        <label class="flex items-center cursor-pointer gap-2">
-                            <span class="text-xs font-semibold text-amber-400"><i class="fas fa-crown mr-1"></i>Member</span>
-                            <input type="checkbox" id="member-toggle-mobile" onchange="syncMemberToggle('mobile')" class="sr-only peer">
-                            <div class="w-8 h-4 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all relative peer-checked:bg-amber-500"></div>
-                        </label>
-                        <button onclick="openMobileCartDrawer()" class="bg-indigo-600 active:bg-indigo-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow">
-                            <i class="fas fa-shopping-bag"></i>
-                            <span id="mobile-cart-badge">0 item</span>
-                            <span>•</span>
-                            <span id="mobile-cart-total">Rp 0</span>
-                        </button>
+            <div onclick="openProfileModal()" class="cursor-pointer bg-[#176363] hover:bg-[#145757] rounded-2xl p-2.5 flex items-center justify-between gap-2 transition">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img id="brand-profile-img" src="" alt="Profil" class="w-9 h-9 rounded-full object-cover border-2 border-white/30 bg-teal-900 shrink-0">
+                    <div class="min-w-0">
+                        <p id="brand-name-display" class="text-xs font-bold text-white truncate">DROPCLOUD POS</p>
+                        <p id="brand-sub-display" class="text-[10px] text-teal-200 truncate">Admin Vapestore</p>
                     </div>
                 </div>
-
-                <div id="product-grid" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 overflow-y-auto pr-0.5 pb-3 content-start"></div>
+                <i class="fas fa-chevron-down text-xs text-teal-200 pr-1"></i>
             </div>
+        </div>
+    </aside>
 
-            <!-- Panel Keranjang -->
-            <aside id="cart-panel" class="hidden md:flex fixed md:static inset-0 z-40 md:z-auto w-full md:w-1/3 bg-slate-950 md:bg-slate-900/95 flex-col h-dvh md:h-full overflow-hidden">
-                <div class="p-3 border-b border-slate-800 flex justify-between items-center bg-slate-900 shrink-0">
+    <!-- KOLOM KANAN UTAMA -->
+    <div class="relative z-10 flex-1 min-w-0 flex flex-col h-dvh overflow-hidden">
+
+        <!-- TOP HEADER BAR -->
+        <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 md:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Avatar Mobile -->
+                <img id="mobile-brand-img" onclick="openProfileModal()" src="" alt="Profil" class="md:hidden w-9 h-9 rounded-full object-cover border border-teal-600/40 shrink-0 cursor-pointer">
+                <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeMobileCartDrawer()" class="md:hidden bg-slate-800 text-slate-200 w-8 h-8 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-arrow-left"></i>
+                        <h2 id="welcome-title" class="font-bold text-sm md:text-lg text-slate-800 truncate">Selamat datang, Dropcloud! 👋</h2>
+                        <span id="sheet-status-badge" onclick="openSheetModal()" class="cursor-pointer text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 font-semibold shrink-0">
+                            Sheet Off
+                        </span>
+                    </div>
+                    <p class="hidden sm:block text-xs text-slate-400">Pantau transaksi harian, stok liquid & laba toko hari ini.</p>
+                </div>
+            </div>
+
+            <!-- Search Bar & Quick Actions -->
+            <div class="flex items-center gap-2.5">
+                <div class="relative hidden sm:block w-56 lg:w-72">
+                    <i class="fas fa-search absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+                    <input type="text" id="search-input" onkeyup="renderProducts()" placeholder="Cari liquid, pod, coil..."
+                        class="w-full bg-slate-100 border border-slate-200/80 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#1e7878] transition">
+                </div>
+
+                <!-- Tombol Cepat Mobile -->
+                <button type="button" onclick="openSheetModal()" class="md:hidden w-9 h-9 rounded-xl bg-teal-50 text-[#1e7878] border border-teal-200 flex items-center justify-center" title="Google Sheet">
+                    <i class="fas fa-table text-xs"></i>
+                </button>
+                <button type="button" onclick="openCloudModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-600 flex items-center justify-center transition" title="Cloud Sync">
+                    <i class="fas fa-cloud text-xs"></i>
+                </button>
+                <button type="button" onclick="openMobileCartDrawer()" class="relative md:hidden w-9 h-9 rounded-xl bg-[#1e7878] text-white flex items-center justify-center shadow-sm">
+                    <i class="fas fa-shopping-cart text-xs"></i>
+                    <span id="mobile-header-badge" class="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 4 KARTU RINGKASAN KPI (SEPERTI POSYMART) -->
+        <section class="px-4 md:px-6 pt-3.5 pb-1 shrink-0">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-3.5">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-xs flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-teal-50 text-[#1e7878] flex items-center justify-center shrink-0">
+                        <i class="fas fa-wallet text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-[11px] font-medium text-slate-400 block">Total Omzet</span>
+                        <span id="kpi-revenue" class="text-sm md:text-lg font-extrabold text-slate-800 truncate block">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-xs flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fas fa-receipt text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-[11px] font-medium text-slate-400 block">Total Transaksi</span>
+                        <span id="kpi-orders" class="text-sm md:text-lg font-extrabold text-slate-800 truncate block">0 Nota</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-xs flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+                        <i class="fas fa-coins text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-[11px] font-medium text-slate-400 block">Laba Bersih</span>
+                        <span id="kpi-profit" class="text-sm md:text-lg font-extrabold text-emerald-600 truncate block">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-xs flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <i class="fas fa-box text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-[11px] font-medium text-slate-400 block">Total Item Stok</span>
+                        <span id="kpi-stock" class="text-sm md:text-lg font-extrabold text-slate-800 truncate block">0 Unit</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1: KASIR & KATALOG (CURRENT SALE DI KIRI, PRODUK DI KANAN SEPERTI GAMBAR) -->
+        <main id="tab-pos" class="flex-1 min-h-0 flex flex-col md:flex-row gap-3.5 p-4 md:px-6 md:py-3.5 overflow-hidden">
+
+            <!-- PANEL KIRI: CURRENT SALE / KERANJANG -->
+            <aside id="cart-panel" class="hidden md:flex fixed md:static inset-0 z-40 md:z-auto w-full md:w-[370px] lg:w-[400px] bg-white rounded-none md:rounded-2xl border border-slate-200/80 shadow-xs flex-col h-dvh md:h-full overflow-hidden shrink-0">
+                <div class="px-4 py-3.5 border-b border-slate-100 flex justify-between items-center shrink-0">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeMobileCartDrawer()" class="md:hidden bg-slate-100 text-slate-700 w-8 h-8 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-arrow-left text-xs"></i>
                         </button>
-                        <h2 class="font-bold text-sm md:text-base"><i class="fas fa-shopping-bag mr-1.5 text-indigo-400"></i>Keranjang</h2>
-                        <button type="button" onclick="clearCart()" class="text-xs text-rose-400 hover:underline ml-1">Reset</button>
+                        <h2 class="font-bold text-base text-slate-800">Current Sale</h2>
                     </div>
 
-                    <label class="hidden md:flex items-center cursor-pointer gap-2 bg-slate-800 px-2.5 py-1 rounded-full border border-slate-700">
-                        <span class="text-xs font-medium text-amber-400"><i class="fas fa-crown mr-1"></i>Member</span>
+                    <!-- Toggle Harga Member -->
+                    <label class="flex items-center cursor-pointer gap-2 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/80">
+                        <span class="text-[11px] font-bold text-amber-700"><i class="fas fa-crown mr-1"></i>Member</span>
                         <input type="checkbox" id="member-toggle-desktop" onchange="syncMemberToggle('desktop')" class="sr-only peer">
-                        <div class="w-7 h-4 bg-slate-600 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all relative peer-checked:bg-amber-500"></div>
+                        <div class="w-7 h-4 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all relative peer-checked:bg-amber-500"></div>
                     </label>
                 </div>
 
-                <div id="cart-items" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
-                    <div class="text-center text-slate-500 mt-8 text-xs">Belum ada item dipilih</div>
+                <!-- Daftar Item Keranjang -->
+                <div id="cart-items" class="flex-1 min-h-0 overflow-y-auto px-4 py-2 divide-y divide-slate-100">
+                    <div class="text-center text-slate-400 mt-12 text-xs">Belum ada produk dipilih</div>
                 </div>
 
-                <div class="p-3 md:p-4 bg-slate-950 border-t border-slate-800 space-y-2 shrink-0 pb-4 md:pb-4">
-                    <div class="flex justify-between items-center text-xs text-slate-400">
+                <!-- Ringkasan Pembayaran -->
+                <div class="p-4 bg-slate-50/90 border-t border-slate-200/70 space-y-2.5 shrink-0">
+                    <div class="flex justify-between items-center text-xs text-slate-500">
                         <span>Subtotal (<span id="cart-total-items">0</span> item)</span>
-                        <span id="cart-subtotal">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="text-slate-400">Diskon Khusus (Rp):</span>
-                        <input type="number" id="custom-discount" onkeyup="renderCart()" onchange="renderCart()" placeholder="0" min="0"
-                            class="w-32 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-right text-xs text-rose-400 font-semibold focus:outline-none focus:border-indigo-500">
-                    </div>
-                    <div class="flex justify-between text-sm md:text-base font-bold text-white pt-1 border-t border-slate-800">
-                        <span>Total Akhir</span>
-                        <span id="cart-total-price" class="text-indigo-400">Rp 0</span>
+                        <span id="cart-subtotal" class="font-semibold text-slate-700">Rp 0</span>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="setPaymentMethod('Tunai')" id="pay-tunai" class="bg-indigo-600 text-white py-2 rounded-xl text-xs font-semibold border border-indigo-500">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-500">Diskon Khusus (Rp)</span>
+                        <input type="number" id="custom-discount" onkeyup="renderCart()" onchange="renderCart()" placeholder="0" min="0"
+                            class="w-28 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-right text-xs text-rose-500 font-semibold focus:outline-none focus:border-[#1e7878]">
+                    </div>
+
+                    <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                        <span class="text-sm font-bold text-slate-800">Total</span>
+                        <span id="cart-total-price" class="text-lg font-extrabold text-slate-900">Rp 0</span>
+                    </div>
+
+                    <!-- Metode Bayar -->
+                    <div class="grid grid-cols-2 gap-2 pt-0.5">
+                        <button type="button" onclick="setPaymentMethod('Tunai')" id="pay-tunai" class="bg-[#1e7878] text-white py-2 rounded-xl text-xs font-semibold transition">
                             <i class="fas fa-money-bill-wave mr-1"></i> Tunai
                         </button>
-                        <button type="button" onclick="setPaymentMethod('QRIS / Transfer')" id="pay-qris" class="bg-slate-800 text-slate-300 py-2 rounded-xl text-xs font-semibold border border-slate-700">
+                        <button type="button" onclick="setPaymentMethod('QRIS / Transfer')" id="pay-qris" class="bg-white text-slate-600 py-2 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-100 transition">
                             <i class="fas fa-qrcode mr-1"></i> QRIS / TF
                         </button>
                     </div>
 
-                    <div id="cash-input-section" class="space-y-1">
+                    <div id="cash-input-section" class="space-y-1.5 pt-0.5">
                         <div class="flex items-center justify-between gap-2">
-                            <label class="text-xs text-slate-400">Uang Diterima:</label>
-                            <input type="number" id="cash-received" onkeyup="calculateChange()" placeholder="0" 
-                                class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-right text-xs font-semibold focus:outline-none focus:border-indigo-500">
+                            <label class="text-xs text-slate-500">Uang Diterima:</label>
+                            <input type="number" id="cash-received" onkeyup="calculateChange()" placeholder="0"
+                                class="w-36 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-right text-xs font-bold text-slate-800 focus:outline-none focus:border-[#1e7878]">
                         </div>
                         <div class="flex justify-between text-xs">
-                            <span class="text-slate-400">Kembalian:</span>
-                            <span id="cash-change" class="font-bold text-emerald-400">Rp 0</span>
+                            <span class="text-slate-500">Kembalian:</span>
+                            <span id="cash-change" class="font-bold text-emerald-600">Rp 0</span>
                         </div>
                     </div>
 
-                    <button type="button" id="btn-checkout" onclick="processCheckout()" class="relative z-10 w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-lg text-sm transition cursor-pointer">
-                        <i class="fas fa-check-circle mr-1.5"></i>Selesaikan Pesanan
-                    </button>
+                    <!-- Tombol Clear Cart & Pay (Seperti Referensi) -->
+                    <div class="grid grid-cols-5 gap-2 pt-1">
+                        <button type="button" onclick="clearCart()" class="col-span-2 bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 font-semibold py-2.5 rounded-xl text-xs transition">
+                            Clear Cart
+                        </button>
+                        <button type="button" id="btn-checkout" onclick="processCheckout()" class="col-span-3 bg-[#1e7878] hover:bg-[#176161] active:scale-[0.99] text-white font-bold py-2.5 rounded-xl shadow-sm text-xs transition cursor-pointer">
+                            Bayar <span id="btn-pay-amount">Rp 0</span>
+                        </button>
+                    </div>
                 </div>
             </aside>
+
+            <!-- PANEL KANAN: FILTER PILL KATEGORI + GRID PRODUK -->
+            <div class="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex flex-col p-3.5 md:p-4 overflow-hidden">
+                <!-- Search Mobile -->
+                <div class="sm:hidden mb-2.5 shrink-0">
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-input-mobile" onkeyup="syncMobileSearch()" placeholder="Cari liquid, pod, coil..."
+                            class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-700 focus:outline-none focus:bg-white focus:border-[#1e7878]">
+                    </div>
+                </div>
+
+                <!-- Category Pill Tabs (All, Freebase, Salt Nic, Device, Coil, Aksesoris) -->
+                <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 shrink-0 overflow-x-auto">
+                    <div id="category-pills" class="flex items-center gap-1.5">
+                        <button type="button" onclick="selectCategoryPill('ALL')" data-cat="ALL" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1e7878] text-white transition whitespace-nowrap">All</button>
+                        <button type="button" onclick="selectCategoryPill('Freebase')" data-cat="Freebase" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 transition whitespace-nowrap">Freebase</button>
+                        <button type="button" onclick="selectCategoryPill('Salt Nic')" data-cat="Salt Nic" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 transition whitespace-nowrap">Salt Nic</button>
+                        <button type="button" onclick="selectCategoryPill('Device')" data-cat="Device" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 transition whitespace-nowrap">Device / Pod</button>
+                        <button type="button" onclick="selectCategoryPill('Coil/Cartridge')" data-cat="Coil/Cartridge" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 transition whitespace-nowrap">Coil & Cat</button>
+                        <button type="button" onclick="selectCategoryPill('Aksesoris')" data-cat="Aksesoris" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 transition whitespace-nowrap">Aksesoris</button>
+                    </div>
+
+                    <!-- Mobile Member Toggle -->
+                    <label class="md:hidden flex items-center cursor-pointer gap-1.5 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 shrink-0">
+                        <span class="text-[11px] font-bold text-amber-700">Member</span>
+                        <input type="checkbox" id="member-toggle-mobile" onchange="syncMemberToggle('mobile')" class="sr-only peer">
+                        <div class="w-7 h-3.5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-2.5 after:w-2.5 after:transition-all relative peer-checked:bg-amber-500"></div>
+                    </label>
+                </div>
+
+                <!-- Grid Kartu Produk -->
+                <div id="product-grid" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 overflow-y-auto pr-0.5 pb-12 md:pb-2 content-start"></div>
+
+                <!-- Bar Keranjang Mengambang (Khusus Mobile) -->
+                <div class="md:hidden pt-2 border-t border-slate-100 shrink-0">
+                    <button type="button" onclick="openMobileCartDrawer()" class="w-full bg-[#1e7878] text-white font-bold py-2.5 px-4 rounded-xl shadow flex justify-between items-center text-xs">
+                        <span><i class="fas fa-shopping-bag mr-1.5"></i><span id="mobile-cart-badge">0 item</span> dipilih</span>
+                        <span id="mobile-cart-total">Rp 0</span>
+                    </button>
+                </div>
+            </div>
         </main>
 
         <!-- TAB 2: PRODUK & GAMBAR + SINKRON SPREADSHEET -->
-        <main id="tab-products" class="hidden flex-1 min-h-0 p-3.5 md:p-6 overflow-y-auto pb-6">
+        <main id="tab-products" class="hidden flex-1 min-h-0 p-4 md:px-6 md:py-4 overflow-y-auto pb-8">
             <div class="max-w-6xl mx-auto space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-3">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap justify-between items-center gap-3">
                     <div>
-                        <h2 class="text-base md:text-xl font-bold">Produk, Gambar, HPP & Member</h2>
-                        <p class="text-xs text-slate-400">Katalog otomatis tersinkron ke Google Spreadsheet setiap ada perubahan</p>
+                        <h2 class="text-base md:text-lg font-bold text-slate-800">Manajemen Produk, HPP & Harga Member</h2>
+                        <p class="text-xs text-slate-400">Setiap perubahan produk atau stok otomatis tersinkron ke Google Spreadsheet</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="syncCatalogToSpreadsheet(true)" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold">
+                        <button type="button" onclick="syncCatalogToSpreadsheet(true)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
                             <i class="fas fa-table mr-1.5"></i>Kirim ke Sheet
                         </button>
-                        <button type="button" onclick="exportCatalogCSV(false)" class="bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-indigo-500/40 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold">
-                            <i class="fas fa-file-export mr-1.5"></i>CSV
+                        <button type="button" onclick="exportCatalogCSV(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+                            <i class="fas fa-file-export mr-1.5"></i>Export CSV
                         </button>
-                        <button type="button" onclick="openProductModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold">
+                        <button type="button" onclick="openProductModal()" class="bg-[#1e7878] hover:bg-[#176161] text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs transition">
                             <i class="fas fa-plus mr-1.5"></i>Tambah Produk
                         </button>
                     </div>
                 </div>
 
                 <!-- Baris Status Sinkronisasi Spreadsheet & Auto CSV -->
-                <div class="bg-slate-900/95 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 text-xs">
-                        <i class="fas fa-table text-emerald-400"></i>
+                <div class="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+                    <div class="flex items-center gap-2.5 text-xs">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="fas fa-table"></i>
+                        </div>
                         <div>
-                            <span class="font-semibold text-slate-100">Sinkronisasi Otomatis Google Spreadsheet</span>
+                            <span class="font-bold text-slate-800">Sinkronisasi Otomatis Google Spreadsheet</span>
                             <span id="sheet-sync-detail" class="block text-[11px] text-slate-400">Terhubung ke Google Spreadsheet</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
-                        <label class="flex items-center cursor-pointer gap-1.5 text-xs text-slate-300" title="Auto-unduh CSV saat produk berubah">
-                            <input type="checkbox" id="auto-csv-toggle" onchange="toggleAutoCsv()" class="rounded accent-indigo-500">
+                        <label class="flex items-center cursor-pointer gap-1.5 text-xs text-slate-600 font-medium" title="Auto-unduh CSV saat produk berubah">
+                            <input type="checkbox" id="auto-csv-toggle" onchange="toggleAutoCsv()" class="rounded accent-[#1e7878]">
                             <span>Auto CSV</span>
                         </label>
-                        <button type="button" onclick="openSheetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                        <button type="button" onclick="openSheetModal()" class="bg-teal-50 hover:bg-teal-100 text-[#1e7878] border border-teal-200 px-3 py-1.5 rounded-lg text-xs font-semibold">
                             Atur Link Sheet
                         </button>
                     </div>
@@ -223,59 +353,59 @@
 
                 <div id="product-mobile-list" class="grid grid-cols-1 gap-2.5 md:hidden"></div>
 
-                <div class="hidden md:block bg-slate-900/95 rounded-xl border border-slate-800 overflow-x-auto">
+                <div class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-x-auto">
                     <table class="w-full text-left text-sm whitespace-nowrap">
-                        <thead class="bg-slate-800/80 text-slate-300 border-b border-slate-800">
+                        <thead class="bg-slate-50 text-slate-500 border-b border-slate-200/80 text-xs uppercase">
                             <tr>
                                 <th class="p-3.5">Foto</th>
                                 <th class="p-3.5">Nama Produk</th>
                                 <th class="p-3.5">Kategori</th>
-                                <th class="p-3.5 text-slate-400">Modal (HPP)</th>
-                                <th class="p-3.5 text-indigo-400">Harga Normal</th>
-                                <th class="p-3.5 text-amber-400">Harga Member</th>
+                                <th class="p-3.5">Modal (HPP)</th>
+                                <th class="p-3.5 text-[#1e7878]">Harga Normal</th>
+                                <th class="p-3.5 text-amber-600">Harga Member</th>
                                 <th class="p-3.5">Stok</th>
                                 <th class="p-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="product-table-body" class="divide-y divide-slate-800"></tbody>
+                        <tbody id="product-table-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
                     </table>
                 </div>
             </div>
         </main>
 
         <!-- TAB 3: LAPORAN LABA -->
-        <main id="tab-history" class="hidden flex-1 min-h-0 p-3.5 md:p-6 overflow-y-auto pb-6">
+        <main id="tab-history" class="hidden flex-1 min-h-0 p-4 md:px-6 md:py-4 overflow-y-auto pb-8">
             <div class="max-w-6xl mx-auto space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-2.5">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap justify-between items-center gap-2.5">
                     <div>
-                        <h2 class="text-base md:text-xl font-bold">Laporan Keuangan & Laba Bersih</h2>
-                        <p class="text-xs text-slate-400">Setiap transaksi otomatis tercatat ke sheet Penjualan jika terhubung</p>
+                        <h2 class="text-base md:text-lg font-bold text-slate-800">Laporan Keuangan & Laba Bersih</h2>
+                        <p class="text-xs text-slate-400">Setiap transaksi otomatis tercatat ke sheet Penjualan di Google Sheets</p>
                     </div>
-                    <button type="button" onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold shadow">
-                        <i class="fas fa-file-excel mr-1.5"></i>Export CSV
+                    <button type="button" onclick="exportToCSV()" class="bg-[#1e7878] hover:bg-[#176161] text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition">
+                        <i class="fas fa-file-excel mr-1.5"></i>Export Laporan CSV
                     </button>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="bg-slate-900/95 border border-slate-800 p-3.5 rounded-xl">
+                    <div class="bg-white border border-slate-200/80 p-4 rounded-2xl shadow-xs">
                         <span class="text-xs text-slate-400 block mb-0.5">Total Omzet</span>
-                        <span id="stat-revenue" class="text-lg md:text-2xl font-bold text-indigo-400">Rp 0</span>
+                        <span id="stat-revenue" class="text-xl font-extrabold text-[#1e7878]">Rp 0</span>
                     </div>
-                    <div class="bg-slate-900/95 border border-slate-800 p-3.5 rounded-xl">
+                    <div class="bg-white border border-slate-200/80 p-4 rounded-2xl shadow-xs">
                         <span class="text-xs text-slate-400 block mb-0.5">Total Modal (HPP)</span>
-                        <span id="stat-hpp" class="text-lg md:text-2xl font-bold text-slate-300">Rp 0</span>
+                        <span id="stat-hpp" class="text-xl font-extrabold text-slate-700">Rp 0</span>
                     </div>
-                    <div class="bg-slate-900/95 border border-emerald-900/50 p-3.5 rounded-xl">
-                        <span class="text-xs text-emerald-400 font-semibold block mb-0.5"><i class="fas fa-coins mr-1"></i>Laba Bersih</span>
-                        <span id="stat-profit" class="text-lg md:text-2xl font-bold text-emerald-400">Rp 0</span>
+                    <div class="bg-white border border-emerald-200 p-4 rounded-2xl shadow-xs">
+                        <span class="text-xs text-emerald-600 font-semibold block mb-0.5"><i class="fas fa-coins mr-1"></i>Laba Bersih</span>
+                        <span id="stat-profit" class="text-xl font-extrabold text-emerald-600">Rp 0</span>
                     </div>
                 </div>
 
                 <div id="history-mobile-list" class="space-y-2.5 md:hidden"></div>
 
-                <div class="hidden md:block bg-slate-900/95 rounded-xl border border-slate-800 overflow-x-auto">
+                <div class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-x-auto">
                     <table class="w-full text-left text-sm whitespace-nowrap">
-                        <thead class="bg-slate-800/80 text-slate-300 border-b border-slate-800">
+                        <thead class="bg-slate-50 text-slate-500 border-b border-slate-200/80 text-xs uppercase">
                             <tr>
                                 <th class="p-3.5">Nota</th>
                                 <th class="p-3.5">Waktu</th>
@@ -283,94 +413,94 @@
                                 <th class="p-3.5">Item</th>
                                 <th class="p-3.5">Omzet</th>
                                 <th class="p-3.5">Modal</th>
-                                <th class="p-3.5 text-emerald-400">Laba Bersih</th>
+                                <th class="p-3.5 text-emerald-600">Laba Bersih</th>
                                 <th class="p-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="history-table-body" class="divide-y divide-slate-800"></tbody>
+                        <tbody id="history-table-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
                     </table>
                 </div>
             </div>
         </main>
+
+        <!-- BOTTOM NAVIGATION BAR (KHUSUS HP) -->
+        <nav class="md:hidden relative z-30 bg-white border-t border-slate-200 grid grid-cols-3 shrink-0">
+            <button type="button" onclick="switchTab('pos')" id="mnav-pos" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-[#1e7878] font-bold text-[11px]">
+                <i class="fas fa-th-large text-base"></i>
+                <span>Kasir</span>
+            </button>
+            <button type="button" onclick="switchTab('products')" id="mnav-products" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px]">
+                <i class="fas fa-box-open text-base"></i>
+                <span>Produk</span>
+            </button>
+            <button type="button" onclick="switchTab('history')" id="mnav-history" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px]">
+                <i class="fas fa-chart-bar text-base"></i>
+                <span>Laporan</span>
+            </button>
+        </nav>
     </div>
 
-    <!-- BOTTOM NAVIGATION BAR (HP) -->
-    <nav class="md:hidden relative z-30 bg-slate-900/98 border-t border-slate-800 grid grid-cols-3 shrink-0">
-        <button type="button" onclick="switchTab('pos')" id="mnav-pos" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-indigo-400 font-semibold text-[11px]">
-            <i class="fas fa-cash-register text-base"></i>
-            <span>Kasir</span>
-        </button>
-        <button type="button" onclick="switchTab('products')" id="mnav-products" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px]">
-            <i class="fas fa-boxes text-base"></i>
-            <span>Produk</span>
-        </button>
-        <button type="button" onclick="switchTab('history')" id="mnav-history" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px]">
-            <i class="fas fa-chart-line text-base"></i>
-            <span>Laporan</span>
-        </button>
-    </nav>
-
     <!-- MODAL SAMBUNGKAN GOOGLE SPREADSHEET -->
-    <div id="sheet-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 space-y-4">
+    <div id="sheet-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-xl">
             <div class="flex justify-between items-center">
-                <h3 class="text-base font-bold text-emerald-400"><i class="fas fa-table mr-2"></i>Sambungkan Google Spreadsheet</h3>
-                <button type="button" onclick="closeSheetModal()" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+                <h3 class="text-base font-bold text-[#1e7878]"><i class="fas fa-table mr-2"></i>Sambungkan Google Spreadsheet</h3>
+                <button type="button" onclick="closeSheetModal()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
             </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-                Tempelkan <b>URL Web App Google Apps Script</b> (berakhiran <code class="text-emerald-300">/exec</code>). Setelah tersambung, setiap perubahan produk/stok dan setiap transaksi selesai akan langsung terkirim ke tab <b>Katalog</b> dan <b>Penjualan</b> di Google Sheets Anda.
+            <p class="text-xs text-slate-500 leading-relaxed">
+                Tempelkan <b>URL Web App Google Apps Script</b> (berakhiran <code class="text-[#1e7878] font-semibold">/exec</code>). Setelah tersambung, setiap perubahan produk/stok dan transaksi selesai akan langsung terkirim ke tab <b>Katalog</b> dan <b>Penjualan</b>.
             </p>
             <div>
-                <label class="block text-xs text-slate-400 mb-1">URL Web App Apps Script (/exec)</label>
-                <input type="url" id="sheet-webhook-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-500">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">URL Web App Apps Script (/exec)</label>
+                <input type="url" id="sheet-webhook-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#1e7878]">
             </div>
             <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
-                <button type="button" onclick="disconnectSheet()" class="text-xs text-rose-400 hover:underline">Putuskan Sheet</button>
+                <button type="button" onclick="disconnectSheet()" class="text-xs text-rose-500 hover:underline font-medium">Putuskan Sheet</button>
                 <div class="flex gap-2">
-                    <button type="button" onclick="closeSheetModal()" class="px-3 py-2 bg-slate-800 rounded-lg text-xs">Tutup</button>
-                    <button type="button" onclick="saveSheetWebhook()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">Simpan & Sinkronkan</button>
+                    <button type="button" onclick="closeSheetModal()" class="px-3.5 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold">Tutup</button>
+                    <button type="button" onclick="saveSheetWebhook()" class="px-4 py-2 bg-[#1e7878] hover:bg-[#176161] text-white rounded-xl text-xs font-bold">Simpan & Sinkronkan</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- MODAL PROFIL & BACKGROUND -->
-    <div id="profile-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+    <div id="profile-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto shadow-xl">
             <div class="flex justify-between items-center">
-                <h3 class="text-base font-bold text-white"><i class="fas fa-image mr-2 text-indigo-400"></i>Foto Profil & Background</h3>
-                <button type="button" onclick="closeProfileModal()" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+                <h3 class="text-base font-bold text-slate-800"><i class="fas fa-store mr-2 text-[#1e7878]"></i>Profil Toko & Tema</h3>
+                <button type="button" onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
             </div>
             <form onsubmit="saveProfileSettings(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Nama Toko / Header</label>
-                    <input type="text" id="cfg-brand-name" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Toko / Header</label>
+                    <input type="text" id="cfg-brand-name" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800">
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Subjudul / Kontak</label>
-                    <input type="text" id="cfg-brand-sub" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Subjudul / Jabatan</label>
+                    <input type="text" id="cfg-brand-sub" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800">
                 </div>
-                <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-3 space-y-2">
-                    <label class="block text-xs font-semibold text-indigo-300">Foto Profil Toko</label>
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2">
+                    <label class="block text-xs font-bold text-[#1e7878]">Foto Profil Toko</label>
                     <div class="flex items-center gap-3">
-                        <img id="preview-profile-img" src="" alt="Preview Profil" class="w-14 h-14 rounded-lg object-cover border border-slate-700 bg-slate-900 shrink-0">
-                        <input type="file" id="upload-profile-file" accept="image/*" onchange="handleImageUpload(event, 'profile', 320)" class="text-xs text-slate-400 w-full">
+                        <img id="preview-profile-img" src="" alt="Preview Profil" class="w-14 h-14 rounded-full object-cover border border-slate-200 bg-white shrink-0">
+                        <input type="file" id="upload-profile-file" accept="image/*" onchange="handleImageUpload(event, 'profile', 320)" class="text-xs text-slate-500 w-full">
                     </div>
-                    <input type="text" id="cfg-profile-url" placeholder="Atau tempel URL gambar profil..." oninput="previewFromUrl('profile')" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs">
+                    <input type="text" id="cfg-profile-url" placeholder="Atau tempel URL gambar profil..." oninput="previewFromUrl('profile')" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
                 </div>
-                <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-3 space-y-2">
-                    <label class="block text-xs font-semibold text-indigo-300">Gambar Background</label>
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2">
+                    <label class="block text-xs font-bold text-[#1e7878]">Gambar Background (Opsional)</label>
                     <div class="flex items-center gap-3">
-                        <img id="preview-bg-img" src="" alt="Preview BG" class="w-20 h-14 rounded-lg object-cover border border-slate-700 bg-slate-900 shrink-0">
-                        <input type="file" id="upload-bg-file" accept="image/*" onchange="handleImageUpload(event, 'bg', 1100)" class="text-xs text-slate-400 w-full">
+                        <img id="preview-bg-img" src="" alt="Preview BG" class="w-20 h-14 rounded-lg object-cover border border-slate-200 bg-white shrink-0">
+                        <input type="file" id="upload-bg-file" accept="image/*" onchange="handleImageUpload(event, 'bg', 1100)" class="text-xs text-slate-500 w-full">
                     </div>
-                    <input type="text" id="cfg-bg-url" placeholder="Atau tempel URL gambar background..." oninput="previewFromUrl('bg')" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs">
+                    <input type="text" id="cfg-bg-url" placeholder="Atau tempel URL gambar background..." oninput="previewFromUrl('bg')" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
                 </div>
                 <div class="flex justify-between items-center pt-2">
-                    <button type="button" onclick="resetDefaultTheme()" class="text-xs text-slate-400 hover:text-indigo-400">Reset Default</button>
+                    <button type="button" onclick="resetDefaultTheme()" class="text-xs text-slate-500 hover:text-[#1e7878]">Reset Default</button>
                     <div class="flex gap-2">
-                        <button type="button" onclick="closeProfileModal()" class="px-3 py-2 bg-slate-800 rounded-lg text-xs">Batal</button>
-                        <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs font-bold">Simpan</button>
+                        <button type="button" onclick="closeProfileModal()" class="px-3.5 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold">Batal</button>
+                        <button type="submit" class="px-4 py-2 bg-[#1e7878] hover:bg-[#176161] text-white rounded-xl text-xs font-bold">Simpan</button>
                     </div>
                 </div>
             </form>
@@ -378,28 +508,28 @@
     </div>
 
     <!-- MODAL PRODUK + GAMBAR -->
-    <div id="product-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 max-h-[90vh] overflow-y-auto">
-            <h3 id="modal-prod-title" class="text-base font-bold mb-3.5">Tambah Produk Baru</h3>
+    <div id="product-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 max-h-[90vh] overflow-y-auto shadow-xl">
+            <h3 id="modal-prod-title" class="text-base font-bold text-slate-800 mb-3.5">Tambah Produk Baru</h3>
             <form onsubmit="saveProductForm(event)" class="space-y-3">
                 <input type="hidden" id="edit-prod-id">
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Nama Produk</label>
-                    <input type="text" id="prod-name" required placeholder="Contoh: Oat Drips V1 60ml 3mg" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Produk</label>
+                    <input type="text" id="prod-name" required placeholder="Contoh: Oat Drips V1 60ml 3mg" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800">
                 </div>
-                <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-3 space-y-2">
-                    <label class="block text-xs font-semibold text-indigo-300"><i class="fas fa-image mr-1"></i>Gambar Produk Katalog</label>
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2">
+                    <label class="block text-xs font-bold text-[#1e7878]"><i class="fas fa-image mr-1"></i>Gambar Produk Katalog</label>
                     <div class="flex items-center gap-3">
-                        <img id="preview-prod-img" src="" alt="Preview Produk" class="w-16 h-16 rounded-lg object-cover border border-slate-700 bg-slate-900 shrink-0">
+                        <img id="preview-prod-img" src="" alt="Preview Produk" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-white shrink-0">
                         <div class="flex-1 space-y-1.5">
-                            <input type="file" id="upload-prod-file" accept="image/*" onchange="handleImageUpload(event, 'prod', 500)" class="text-xs text-slate-400 w-full">
-                            <input type="text" id="prod-image-url" placeholder="Atau tempel URL gambar..." oninput="previewFromUrl('prod')" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs">
+                            <input type="file" id="upload-prod-file" accept="image/*" onchange="handleImageUpload(event, 'prod', 500)" class="text-xs text-slate-500 w-full">
+                            <input type="text" id="prod-image-url" placeholder="Atau tempel URL gambar..." oninput="previewFromUrl('prod')" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs">
                         </div>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Kategori</label>
-                    <select id="prod-category" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                    <select id="prod-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800">
                         <option value="Freebase">Liquid Freebase</option>
                         <option value="Salt Nic">Liquid Salt Nic</option>
                         <option value="Device">Device / Pod / Mod</option>
@@ -409,52 +539,52 @@
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="block text-[11px] text-slate-400 mb-1">Modal (HPP)</label>
-                        <input type="number" id="prod-hpp" required min="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-sm">
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Modal (HPP)</label>
+                        <input type="number" id="prod-hpp" required min="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-indigo-400 mb-1">Harga Normal</label>
-                        <input type="number" id="prod-price" required min="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-sm">
+                        <label class="block text-[11px] font-semibold text-[#1e7878] mb-1">Harga Normal</label>
+                        <input type="number" id="prod-price" required min="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-amber-400 mb-1">Harga Member</label>
-                        <input type="number" id="prod-member-price" required min="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-sm">
+                        <label class="block text-[11px] font-semibold text-amber-600 mb-1">Harga Member</label>
+                        <input type="number" id="prod-member-price" required min="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Stok Tersedia</label>
-                    <input type="number" id="prod-stock" required min="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Stok Tersedia</label>
+                    <input type="number" id="prod-stock" required min="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
                 </div>
                 <div class="flex justify-end gap-2 pt-3">
-                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 bg-slate-800 rounded-lg text-xs">Batal</button>
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs font-bold">Simpan Produk</button>
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-[#1e7878] hover:bg-[#176161] text-white rounded-xl text-xs font-bold">Simpan Produk</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- MODAL CLOUD -->
-    <div id="cloud-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 space-y-4">
+    <div id="cloud-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-xl">
             <div class="flex justify-between items-center">
-                <h3 class="text-base font-bold text-indigo-400"><i class="fas fa-cloud mr-2"></i>Sinkronisasi Cloud (Firebase)</h3>
-                <button type="button" onclick="closeCloudModal()" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+                <h3 class="text-base font-bold text-[#1e7878]"><i class="fas fa-cloud mr-2"></i>Sinkronisasi Cloud (Firebase)</h3>
+                <button type="button" onclick="closeCloudModal()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
             </div>
-            <p class="text-xs text-slate-400">Tempelkan JSON <b>firebaseConfig</b> proyek Anda agar data tersinkronisasi antara HP dan laptop.</p>
-            <textarea id="firebase-config-input" rows="6" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 font-mono text-xs text-emerald-400 focus:outline-none focus:border-indigo-500"></textarea>
+            <p class="text-xs text-slate-500">Tempelkan JSON <b>firebaseConfig</b> proyek Anda agar data tersinkronisasi antara HP dan laptop.</p>
+            <textarea id="firebase-config-input" rows="6" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 font-mono text-xs text-slate-800 focus:outline-none focus:border-[#1e7878]"></textarea>
             <div class="flex justify-between items-center pt-2">
-                <button type="button" onclick="disconnectCloud()" class="text-xs text-rose-400 hover:underline">Putuskan Cloud</button>
+                <button type="button" onclick="disconnectCloud()" class="text-xs text-rose-500 hover:underline font-medium">Putuskan Cloud</button>
                 <div class="flex gap-2">
-                    <button type="button" onclick="closeCloudModal()" class="px-3 py-2 bg-slate-800 rounded-lg text-xs">Tutup</button>
-                    <button type="button" onclick="saveCloudConfig()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs font-bold">Hubungkan</button>
+                    <button type="button" onclick="closeCloudModal()" class="px-3.5 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold">Tutup</button>
+                    <button type="button" onclick="saveCloudConfig()" class="px-4 py-2 bg-[#1e7878] hover:bg-[#176161] text-white rounded-xl text-xs font-bold">Hubungkan</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- MODAL STRUK -->
-    <div id="receipt-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-        <div class="bg-white text-slate-900 rounded-xl w-full max-w-xs p-5 shadow-2xl">
+    <div id="receipt-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+        <div class="bg-white text-slate-900 rounded-2xl w-full max-w-xs p-5 shadow-2xl border border-slate-200">
             <div id="receipt-print-area" class="font-mono text-xs space-y-2">
                 <div class="text-center border-b border-dashed border-slate-400 pb-2">
                     <h2 id="rec-store-name" class="font-bold text-base">DROPCLOUD VAPESTORE</h2>
@@ -479,8 +609,8 @@
                 </div>
             </div>
             <div class="flex gap-2 mt-5 no-print">
-                <button type="button" onclick="window.print()" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg font-sans text-xs font-bold hover:bg-indigo-700"><i class="fas fa-print mr-1"></i> Cetak</button>
-                <button type="button" onclick="closeReceiptModal()" class="flex-1 bg-slate-200 text-slate-800 py-2 rounded-lg font-sans text-xs font-bold hover:bg-slate-300">Tutup</button>
+                <button type="button" onclick="window.print()" class="flex-1 bg-[#1e7878] text-white py-2.5 rounded-xl font-sans text-xs font-bold hover:bg-[#176161]"><i class="fas fa-print mr-1"></i> Cetak</button>
+                <button type="button" onclick="closeReceiptModal()" class="flex-1 bg-slate-100 text-slate-700 py-2.5 rounded-xl font-sans text-xs font-bold hover:bg-slate-200">Tutup</button>
             </div>
         </div>
     </div>
@@ -488,12 +618,12 @@
     <script>
         const DEFAULT_SHEET_WEBHOOK = "https://script.google.com/macros/s/AKfycbzfm1Jcl6aEjyg0vQAZ6BrXIxz5u3rQnYmh24vNb7zSQDcpVT9c8-49HdoJx_5wce7d3Q/exec";
 
-        const placeholderProdImg = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#0f172a"/><rect x="76" y="42" width="48" height="116" rx="10" fill="#1e293b" stroke="#6366f1" stroke-width="2.5"/><rect x="84" y="80" width="32" height="44" rx="4" fill="#312e81"/><text x="100" y="178" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="11" font-weight="bold">DROPCLOUD</text></svg>`);
-        const defaultProfileImg = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#1e1b4b"/><circle cx="100" cy="100" r="64" fill="#4f46e5" opacity="0.35"/><path d="M55 125 Q70 85 100 95 Q130 70 148 115 Q162 125 150 140 L55 140 Z" fill="#c7d2fe"/><text x="100" y="172" text-anchor="middle" fill="#e0e7ff" font-family="sans-serif" font-size="16" font-weight="bold">DROPCLOUD</text></svg>`);
+        const placeholderProdImg = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#f1f5f9"/><rect x="76" y="42" width="48" height="116" rx="12" fill="#ffffff" stroke="#1e7878" stroke-width="2.5"/><rect x="84" y="80" width="32" height="44" rx="5" fill="#ccfbf1"/><text x="100" y="178" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="11" font-weight="bold">DROPCLOUD</text></svg>`);
+        const defaultProfileImg = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#1e7878"/><circle cx="100" cy="100" r="64" fill="#ffffff" opacity="0.18"/><path d="M55 125 Q70 85 100 95 Q130 70 148 115 Q162 125 150 140 L55 140 Z" fill="#ffffff"/><text x="100" y="172" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="15" font-weight="bold">DROPCLOUD</text></svg>`);
 
         const defaultTheme = {
             brandName: "DROPCLOUD POS",
-            brandSub: "Vapestore Management & Profit System",
+            brandSub: "Admin Vapestore",
             profileImg: defaultProfileImg,
             bgImg: ""
         };
@@ -519,6 +649,7 @@
         let cart = [];
         let paymentMethod = 'Tunai';
         let isMemberMode = false;
+        let selectedCategory = 'ALL';
         let db = null;
 
         let tempProfileImg = themeConfig.profileImg;
@@ -526,6 +657,24 @@
         let tempProdImg = "";
 
         const formatRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+
+        // ================= KPI DASHBOARD =================
+        function updateDashboardKPIs() {
+            let sumRevenue = 0, sumHpp = 0, sumProfit = 0;
+            transactions.forEach(t => {
+                const hpp = t.totalHpp || 0;
+                const profit = t.netProfit !== undefined ? t.netProfit : (t.total - hpp);
+                sumRevenue += Number(t.total) || 0;
+                sumHpp += hpp;
+                sumProfit += profit;
+            });
+            const totalStockUnits = products.reduce((acc, p) => acc + (Number(p.stock) || 0), 0);
+
+            document.getElementById('kpi-revenue').innerText = formatRp(sumRevenue);
+            document.getElementById('kpi-orders').innerText = `${transactions.length} Nota`;
+            document.getElementById('kpi-profit').innerText = formatRp(sumProfit);
+            document.getElementById('kpi-stock').innerText = `${totalStockUnits} Unit`;
+        }
 
         // ================= GOOGLE SPREADSHEET & AUTO CSV =================
         function applyAutoCsvUI() {
@@ -541,19 +690,26 @@
         function updateSheetStatusUI(stateText = '') {
             const badge = document.getElementById('sheet-status-badge');
             const detail = document.getElementById('sheet-sync-detail');
+            const sideStatus = document.getElementById('sheet-sidebar-status');
+            const sideDot = document.getElementById('sheet-sidebar-dot');
+
             if (!sheetWebhookUrl) {
-                badge.className = "cursor-pointer text-[9px] md:text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-semibold shrink-0";
+                badge.className = "cursor-pointer text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 font-semibold shrink-0";
                 badge.innerHTML = 'Sheet Off';
                 if (detail) detail.textContent = 'Belum terhubung — klik tombol Atur Link Sheet untuk menyambungkan';
+                if (sideStatus) sideStatus.textContent = 'Belum terhubung';
+                if (sideDot) sideDot.className = 'w-2 h-2 rounded-full bg-slate-300';
                 return;
             }
-            badge.className = "cursor-pointer text-[9px] md:text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold shrink-0";
+            badge.className = "cursor-pointer text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold shrink-0";
             badge.innerHTML = `<i class="fas fa-table mr-1"></i>${stateText || 'Sheet Live'}`;
             if (detail) {
                 detail.textContent = stateText
                     ? `Status Spreadsheet: ${stateText}`
                     : 'Terhubung: Katalog & Penjualan otomatis terkirim ke Google Sheets';
             }
+            if (sideStatus) sideStatus.textContent = stateText || 'Terhubung ke Sheet';
+            if (sideDot) sideDot.className = 'w-2 h-2 rounded-full bg-emerald-300';
         }
 
         function openSheetModal() {
@@ -648,6 +804,25 @@
             URL.revokeObjectURL(url);
         }
 
+        // ================= CATEGORY PILLS & SEARCH =================
+        function selectCategoryPill(cat) {
+            selectedCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1e7878] text-white transition whitespace-nowrap';
+                } else {
+                    btn.className = 'cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 transition whitespace-nowrap';
+                }
+            });
+            renderProducts();
+        }
+
+        function syncMobileSearch() {
+            const mVal = document.getElementById('search-input-mobile').value;
+            document.getElementById('search-input').value = mVal;
+            renderProducts();
+        }
+
         // ================= MOBILE DRAWER & MEMBER =================
         function openMobileCartDrawer() {
             const panel = document.getElementById('cart-panel');
@@ -673,20 +848,23 @@
         // ================= THEME & PROFIL =================
         function applyTheme() {
             const rawName = (themeConfig.brandName || defaultTheme.brandName).trim();
-            const parts = rawName.split(/\s+/);
-            const titleEl = document.getElementById('brand-name-display');
-            if (parts.length > 1) {
-                const last = parts.pop();
-                titleEl.innerHTML = `${parts.join(' ')} <span class="text-indigo-400">${last}</span>`;
-            } else {
-                titleEl.innerHTML = `${rawName} <span class="text-indigo-400">POS</span>`;
-            }
+            document.getElementById('sidebar-brand-title').innerText = rawName;
+            document.getElementById('brand-name-display').innerText = rawName;
+            document.getElementById('welcome-title').innerText = `Selamat datang, ${rawName}! 👋`;
             document.getElementById('brand-sub-display').innerText = themeConfig.brandSub || defaultTheme.brandSub;
             document.getElementById('brand-profile-img').src = themeConfig.profileImg || defaultProfileImg;
+            document.getElementById('mobile-brand-img').src = themeConfig.profileImg || defaultProfileImg;
             document.getElementById('rec-store-name').innerText = rawName.toUpperCase();
 
             const body = document.getElementById('app-body');
-            body.style.backgroundImage = themeConfig.bgImg ? `url("${themeConfig.bgImg}")` : '';
+            const overlay = document.getElementById('bg-overlay');
+            if (themeConfig.bgImg) {
+                body.style.backgroundImage = `url("${themeConfig.bgImg}")`;
+                overlay.classList.remove('hidden');
+            } else {
+                body.style.backgroundImage = '';
+                overlay.classList.add('hidden');
+            }
         }
 
         function openProfileModal() {
@@ -798,6 +976,7 @@
                         localStorage.setItem('dc_pro_products', JSON.stringify(products));
                         renderProducts();
                         renderProductTable();
+                        updateDashboardKPIs();
                     } else {
                         products.forEach(p => db.collection('dropcloud_products').doc(String(p.id)).set(p));
                     }
@@ -807,6 +986,7 @@
                     transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     localStorage.setItem('dc_pro_transactions', JSON.stringify(transactions));
                     renderHistoryTable();
+                    updateDashboardKPIs();
                 });
             } catch (err) {
                 console.error("Firebase init error:", err);
@@ -839,6 +1019,7 @@
 
         function syncProductToStorage(product, isDelete = false, skipSideEffects = false) {
             localStorage.setItem('dc_pro_products', JSON.stringify(products));
+            updateDashboardKPIs();
             if (db) {
                 if (isDelete) db.collection('dropcloud_products').doc(String(product.id)).delete();
                 else db.collection('dropcloud_products').doc(String(product.id)).set(product);
@@ -851,6 +1032,7 @@
 
         function syncTransactionToStorage(trx) {
             localStorage.setItem('dc_pro_transactions', JSON.stringify(transactions));
+            updateDashboardKPIs();
             if (db) db.collection('dropcloud_transactions').doc(String(trx.id)).set(trx);
             if (sheetWebhookUrl) {
                 syncTransactionToSpreadsheet(trx);
@@ -881,6 +1063,7 @@
             renderHistoryTable();
             renderProducts();
             renderProductTable();
+            updateDashboardKPIs();
         }
 
         // ================= TABS =================
@@ -890,12 +1073,11 @@
                 document.getElementById(`tab-${t}`).classList.add('hidden');
                 const dBtn = document.getElementById(`btn-tab-${t}`);
                 if (dBtn) {
-                    dBtn.classList.remove('bg-indigo-600', 'text-white');
-                    dBtn.classList.add('bg-slate-800', 'text-slate-200');
+                    dBtn.className = 'tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-teal-50 hover:bg-white/10 font-medium text-sm transition';
                 }
                 const mBtn = document.getElementById(`mnav-${t}`);
                 if (mBtn) {
-                    mBtn.classList.remove('text-indigo-400', 'font-semibold');
+                    mBtn.classList.remove('text-[#1e7878]', 'font-bold');
                     mBtn.classList.add('text-slate-400');
                 }
             });
@@ -903,12 +1085,11 @@
             document.getElementById(`tab-${tabName}`).classList.remove('hidden');
             const activeD = document.getElementById(`btn-tab-${tabName}`);
             if (activeD) {
-                activeD.classList.add('bg-indigo-600', 'text-white');
-                activeD.classList.remove('bg-slate-800', 'text-slate-200');
+                activeD.className = 'tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white text-[#1e7878] font-semibold text-sm shadow-sm transition';
             }
             const activeM = document.getElementById(`mnav-${tabName}`);
             if (activeM) {
-                activeM.classList.add('text-indigo-400', 'font-semibold');
+                activeM.classList.add('text-[#1e7878]', 'font-bold');
                 activeM.classList.remove('text-slate-400');
             }
 
@@ -924,12 +1105,11 @@
         function renderProducts() {
             const grid = document.getElementById('product-grid');
             const search = document.getElementById('search-input').value.toLowerCase();
-            const cat = document.getElementById('category-filter').value;
             grid.innerHTML = '';
 
             const filtered = products.filter(p => {
                 const matchSearch = p.name.toLowerCase().includes(search);
-                const matchCat = cat === 'ALL' || p.category === cat;
+                const matchCat = selectedCategory === 'ALL' || p.category === selectedCategory;
                 return matchSearch && matchCat;
             });
 
@@ -939,24 +1119,24 @@
                 const imgSrc = p.image || placeholderProdImg;
 
                 const card = document.createElement('div');
-                card.className = `bg-slate-900/95 border ${outOfStock ? 'border-rose-900/40 opacity-50' : 'border-slate-800 hover:border-indigo-500 active:scale-[0.98] cursor-pointer'} rounded-xl p-2.5 flex flex-col justify-between transition`;
+                card.className = `group bg-white border ${outOfStock ? 'border-rose-200 opacity-55' : 'border-slate-200/80 hover:border-[#1e7878] hover:shadow-md active:scale-[0.98] cursor-pointer'} rounded-2xl p-2.5 flex flex-col justify-between transition`;
                 if (!outOfStock) card.onclick = () => addToCart(p.id);
 
                 card.innerHTML = `
                     <div>
-                        <div class="relative w-full h-24 md:h-28 rounded-lg overflow-hidden bg-slate-950 mb-2 border border-slate-800">
-                            <img src="${imgSrc}" alt="${p.name}" class="w-full h-full object-cover" onerror="this.src='${placeholderProdImg}'">
-                            <span class="absolute top-1.5 left-1.5 text-[9px] md:text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-900/85 text-indigo-300 font-semibold">${p.category}</span>
-                            ${isMemberMode ? '<span class="absolute top-1.5 right-1.5 text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">MEMBER</span>' : ''}
+                        <div class="relative w-full h-24 md:h-28 rounded-xl overflow-hidden bg-slate-100 mb-2.5">
+                            <img src="${imgSrc}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='${placeholderProdImg}'">
+                            <span class="absolute top-1.5 left-1.5 text-[9px] font-bold px-2 py-0.5 rounded-md bg-white/90 text-slate-700 shadow-2xs">${p.category}</span>
+                            ${isMemberMode ? '<span class="absolute top-1.5 right-1.5 text-[9px] px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-900 font-extrabold">MEMBER</span>' : ''}
                         </div>
-                        <h3 class="font-medium text-xs md:text-sm line-clamp-2 text-slate-100">${p.name}</h3>
+                        <h3 class="font-semibold text-xs md:text-[13px] line-clamp-2 text-slate-800 leading-snug">${p.name}</h3>
                     </div>
-                    <div class="mt-2 pt-1.5 border-t border-slate-800 flex justify-between items-end">
+                    <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-between items-center">
                         <div>
-                            <p class="text-[10px] md:text-[11px] text-slate-400">Stok: <span class="${p.stock < 5 ? 'text-rose-400 font-bold' : 'text-slate-200'}">${p.stock}</span></p>
-                            <p class="font-bold text-xs md:text-sm ${isMemberMode ? 'text-amber-400' : 'text-indigo-400'}">${formatRp(activePrice)}</p>
+                            <p class="font-bold text-xs md:text-sm ${isMemberMode ? 'text-amber-600' : 'text-slate-800'}">${formatRp(activePrice)}</p>
+                            <p class="text-[10px] text-slate-400">Stok: <span class="${p.stock < 5 ? 'text-rose-500 font-bold' : 'text-slate-500 font-medium'}">${p.stock}</span></p>
                         </div>
-                        <div class="bg-indigo-600/25 text-indigo-400 w-7 h-7 rounded-lg flex items-center justify-center text-xs">
+                        <div class="w-7 h-7 rounded-full ${outOfStock ? 'bg-slate-200 text-slate-400' : 'bg-[#1e7878] text-white group-hover:bg-[#165e5e]'} flex items-center justify-center text-xs shadow-xs transition">
                             <i class="fas fa-plus"></i>
                         </div>
                     </div>
@@ -1003,12 +1183,14 @@
             const discount = parseFloat(document.getElementById('custom-discount').value) || 0;
 
             if (cart.length === 0) {
-                container.innerHTML = `<div class="text-center text-slate-500 mt-8 text-xs">Belum ada item dipilih</div>`;
+                container.innerHTML = `<div class="text-center text-slate-400 mt-12 text-xs">Belum ada produk dipilih</div>`;
                 document.getElementById('cart-total-items').innerText = '0';
                 document.getElementById('cart-subtotal').innerText = 'Rp 0';
                 document.getElementById('cart-total-price').innerText = 'Rp 0';
+                document.getElementById('btn-pay-amount').innerText = 'Rp 0';
                 document.getElementById('mobile-cart-badge').innerText = '0 item';
                 document.getElementById('mobile-cart-total').innerText = 'Rp 0';
+                document.getElementById('mobile-header-badge').innerText = '0';
                 calculateChange();
                 return;
             }
@@ -1026,19 +1208,22 @@
                 subtotal += unitPrice * item.qty;
 
                 const div = document.createElement('div');
-                div.className = 'bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex justify-between items-center gap-2';
+                div.className = 'py-2.5 flex justify-between items-center gap-2.5';
                 div.innerHTML = `
-                    <img src="${prod.image || placeholderProdImg}" class="w-11 h-11 rounded-lg object-cover border border-slate-800 shrink-0" onerror="this.src='${placeholderProdImg}'">
+                    <img src="${prod.image || placeholderProdImg}" class="w-11 h-11 rounded-xl object-cover border border-slate-200/80 shrink-0" onerror="this.src='${placeholderProdImg}'">
                     <div class="flex-1 min-w-0">
-                        <h4 class="text-xs font-semibold text-slate-100 truncate">${prod.name}</h4>
-                        <p class="text-[11px] ${isMemberMode ? 'text-amber-400' : 'text-indigo-400'} font-medium">
-                            ${formatRp(unitPrice)} x ${item.qty} = ${formatRp(unitPrice * item.qty)}
+                        <h4 class="text-xs font-bold text-slate-800 truncate">${prod.name}</h4>
+                        <p class="text-[11px] ${isMemberMode ? 'text-amber-600' : 'text-slate-500'} font-medium">
+                            ${formatRp(unitPrice)}
                         </p>
                     </div>
-                    <div class="flex items-center gap-1.5 bg-slate-950 rounded-lg p-1 border border-slate-800">
-                        <button type="button" onclick="updateQty('${prod.id}', -1)" class="w-7 h-7 rounded bg-slate-800 text-xs font-bold">-</button>
-                        <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
-                        <button type="button" onclick="updateQty('${prod.id}', 1)" class="w-7 h-7 rounded bg-slate-800 text-xs font-bold">+</button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="updateQty('${prod.id}', -1)" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">-</button>
+                        <span class="text-xs font-bold w-5 text-center text-slate-800">${item.qty}</span>
+                        <button type="button" onclick="updateQty('${prod.id}', 1)" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">+</button>
+                    </div>
+                    <div class="text-right min-w-[68px]">
+                        <span class="text-xs font-bold text-slate-800">${formatRp(unitPrice * item.qty)}</span>
                     </div>
                 `;
                 container.appendChild(div);
@@ -1048,8 +1233,10 @@
             document.getElementById('cart-total-items').innerText = totalItems;
             document.getElementById('cart-subtotal').innerText = formatRp(subtotal);
             document.getElementById('cart-total-price').innerText = formatRp(finalTotal);
+            document.getElementById('btn-pay-amount').innerText = formatRp(finalTotal);
             document.getElementById('mobile-cart-badge').innerText = `${totalItems} item`;
             document.getElementById('mobile-cart-total').innerText = formatRp(finalTotal);
+            document.getElementById('mobile-header-badge').innerText = totalItems;
             calculateChange();
         }
 
@@ -1060,12 +1247,12 @@
             const cashSection = document.getElementById('cash-input-section');
 
             if (method === 'Tunai') {
-                btnTunai.className = 'bg-indigo-600 text-white py-2 rounded-xl text-xs font-semibold border border-indigo-500';
-                btnQris.className = 'bg-slate-800 text-slate-300 py-2 rounded-xl text-xs font-semibold border border-slate-700';
+                btnTunai.className = 'bg-[#1e7878] text-white py-2 rounded-xl text-xs font-semibold transition';
+                btnQris.className = 'bg-white text-slate-600 py-2 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-100 transition';
                 cashSection.classList.remove('hidden');
             } else {
-                btnQris.className = 'bg-indigo-600 text-white py-2 rounded-xl text-xs font-semibold border border-indigo-500';
-                btnTunai.className = 'bg-slate-800 text-slate-300 py-2 rounded-xl text-xs font-semibold border border-slate-700';
+                btnQris.className = 'bg-[#1e7878] text-white py-2 rounded-xl text-xs font-semibold transition';
+                btnTunai.className = 'bg-white text-slate-600 py-2 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-100 transition';
                 cashSection.classList.add('hidden');
             }
         }
@@ -1096,10 +1283,10 @@
             const changeEl = document.getElementById('cash-change');
             if (change >= 0) {
                 changeEl.innerText = formatRp(change);
-                changeEl.className = 'font-bold text-emerald-400';
+                changeEl.className = 'font-bold text-emerald-600';
             } else {
                 changeEl.innerText = 'Kurang ' + formatRp(Math.abs(change));
-                changeEl.className = 'font-bold text-rose-400';
+                changeEl.className = 'font-bold text-rose-500';
             }
         }
 
@@ -1186,49 +1373,49 @@
             const mList = document.getElementById('product-mobile-list');
 
             tbody.innerHTML = products.map(p => `
-                <tr class="hover:bg-slate-800/40">
-                    <td class="p-3"><img src="${p.image || placeholderProdImg}" class="w-11 h-11 rounded-lg object-cover border border-slate-700" onerror="this.src='${placeholderProdImg}'"></td>
-                    <td class="p-3.5 font-medium">${p.name}</td>
-                    <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-slate-800 text-xs">${p.category}</span></td>
-                    <td class="p-3.5 text-slate-400">${formatRp(p.hpp || 0)}</td>
-                    <td class="p-3.5 text-indigo-400 font-semibold">${formatRp(p.price)}</td>
-                    <td class="p-3.5 text-amber-400 font-semibold">${formatRp(p.memberPrice || p.price)}</td>
+                <tr class="hover:bg-slate-50/80">
+                    <td class="p-3"><img src="${p.image || placeholderProdImg}" class="w-11 h-11 rounded-xl object-cover border border-slate-200" onerror="this.src='${placeholderProdImg}'"></td>
+                    <td class="p-3.5 font-semibold text-slate-800">${p.name}</td>
+                    <td class="p-3.5"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">${p.category}</span></td>
+                    <td class="p-3.5 text-slate-500">${formatRp(p.hpp || 0)}</td>
+                    <td class="p-3.5 text-[#1e7878] font-bold">${formatRp(p.price)}</td>
+                    <td class="p-3.5 text-amber-600 font-bold">${formatRp(p.memberPrice || p.price)}</td>
                     <td class="p-3.5">
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="adjustStock('${p.id}', -1)" class="w-6 h-6 bg-slate-800 rounded">-</button>
-                            <span class="w-7 text-center font-bold ${p.stock < 5 ? 'text-rose-400' : ''}">${p.stock}</span>
-                            <button type="button" onclick="adjustStock('${p.id}', 1)" class="w-6 h-6 bg-slate-800 rounded">+</button>
+                            <button type="button" onclick="adjustStock('${p.id}', -1)" class="w-6 h-6 bg-slate-100 hover:bg-slate-200 rounded-md font-bold text-slate-700">-</button>
+                            <span class="w-7 text-center font-bold ${p.stock < 5 ? 'text-rose-500' : 'text-slate-800'}">${p.stock}</span>
+                            <button type="button" onclick="adjustStock('${p.id}', 1)" class="w-6 h-6 bg-slate-100 hover:bg-slate-200 rounded-md font-bold text-slate-700">+</button>
                         </div>
                     </td>
                     <td class="p-3.5 text-right space-x-2">
-                        <button type="button" onclick="editProduct('${p.id}')" class="text-indigo-400 hover:underline text-xs"><i class="fas fa-edit"></i> Edit</button>
-                        <button type="button" onclick="deleteProduct('${p.id}')" class="text-rose-400 hover:underline text-xs"><i class="fas fa-trash"></i></button>
+                        <button type="button" onclick="editProduct('${p.id}')" class="text-[#1e7878] hover:underline text-xs font-semibold"><i class="fas fa-edit"></i> Edit</button>
+                        <button type="button" onclick="deleteProduct('${p.id}')" class="text-rose-500 hover:underline text-xs font-semibold"><i class="fas fa-trash"></i></button>
                     </td>
                 </tr>
             `).join('');
 
             mList.innerHTML = products.map(p => `
-                <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3 flex gap-3 items-center">
-                    <img src="${p.image || placeholderProdImg}" class="w-16 h-16 rounded-xl object-cover border border-slate-800 shrink-0" onerror="this.src='${placeholderProdImg}'">
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3 flex gap-3 items-center shadow-xs">
+                    <img src="${p.image || placeholderProdImg}" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0" onerror="this.src='${placeholderProdImg}'">
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-1">
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300">${p.category}</span>
-                            <span class="text-xs font-bold ${p.stock < 5 ? 'text-rose-400' : 'text-slate-300'}">Stok: ${p.stock}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold">${p.category}</span>
+                            <span class="text-xs font-bold ${p.stock < 5 ? 'text-rose-500' : 'text-slate-600'}">Stok: ${p.stock}</span>
                         </div>
-                        <h3 class="text-sm font-semibold text-white truncate mt-1">${p.name}</h3>
+                        <h3 class="text-sm font-bold text-slate-800 truncate mt-1">${p.name}</h3>
                         <div class="flex flex-wrap gap-x-3 text-xs mt-1">
-                            <span class="text-indigo-400 font-semibold">${formatRp(p.price)}</span>
-                            <span class="text-amber-400">Mbr: ${formatRp(p.memberPrice || p.price)}</span>
+                            <span class="text-[#1e7878] font-bold">${formatRp(p.price)}</span>
+                            <span class="text-amber-600 font-semibold">Mbr: ${formatRp(p.memberPrice || p.price)}</span>
                             <span class="text-slate-400">HPP: ${formatRp(p.hpp || 0)}</span>
                         </div>
-                        <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-800/80">
+                        <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="adjustStock('${p.id}', -1)" class="w-7 h-7 bg-slate-800 rounded-lg text-xs font-bold">-</button>
-                                <button type="button" onclick="adjustStock('${p.id}', 1)" class="w-7 h-7 bg-slate-800 rounded-lg text-xs font-bold">+</button>
+                                <button type="button" onclick="adjustStock('${p.id}', -1)" class="w-7 h-7 bg-slate-100 rounded-lg text-xs font-bold text-slate-700">-</button>
+                                <button type="button" onclick="adjustStock('${p.id}', 1)" class="w-7 h-7 bg-slate-100 rounded-lg text-xs font-bold text-slate-700">+</button>
                             </div>
                             <div class="flex items-center gap-3 text-xs">
-                                <button type="button" onclick="editProduct('${p.id}')" class="text-indigo-400 font-semibold"><i class="fas fa-edit"></i> Edit</button>
-                                <button type="button" onclick="deleteProduct('${p.id}')" class="text-rose-400"><i class="fas fa-trash"></i> Hapus</button>
+                                <button type="button" onclick="editProduct('${p.id}')" class="text-[#1e7878] font-bold"><i class="fas fa-edit"></i> Edit</button>
+                                <button type="button" onclick="deleteProduct('${p.id}')" class="text-rose-500 font-semibold"><i class="fas fa-trash"></i> Hapus</button>
                             </div>
                         </div>
                     </div>
@@ -1332,17 +1519,17 @@
                 sumRevenue += t.total; sumHpp += hpp; sumProfit += profit;
                 const itemSummary = t.items.map(i => `${i.name} (${i.qty}x)`).join(', ');
                 return `
-                    <tr class="hover:bg-slate-800/40">
-                        <td class="p-3.5 font-mono text-xs text-indigo-400">#${t.id}</td>
-                        <td class="p-3.5 text-xs text-slate-400">${t.date}</td>
-                        <td class="p-3.5"><span class="text-[10px] px-2 py-0.5 rounded ${t.customerType === 'Member / Grosir' ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-800 text-slate-300'}">${t.customerType || 'Reguler'}</span></td>
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="p-3.5 font-mono text-xs font-bold text-[#1e7878]">#${t.id}</td>
+                        <td class="p-3.5 text-xs text-slate-500">${t.date}</td>
+                        <td class="p-3.5"><span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${t.customerType === 'Member / Grosir' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">${t.customerType || 'Reguler'}</span></td>
                         <td class="p-3.5 text-xs max-w-xs truncate">${itemSummary}</td>
-                        <td class="p-3.5 font-semibold">${formatRp(t.total)}</td>
-                        <td class="p-3.5 text-slate-400">${formatRp(hpp)}</td>
-                        <td class="p-3.5 font-bold text-emerald-400">${formatRp(profit)}</td>
+                        <td class="p-3.5 font-bold text-slate-800">${formatRp(t.total)}</td>
+                        <td class="p-3.5 text-slate-500">${formatRp(hpp)}</td>
+                        <td class="p-3.5 font-bold text-emerald-600">${formatRp(profit)}</td>
                         <td class="p-3.5 text-right space-x-1.5">
-                            <button type="button" onclick='showReceipt(transactions[${idx}])' class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded text-xs">Struk</button>
-                            <button type="button" onclick="deleteTransaction('${t.id}')" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 px-2.5 py-1 rounded text-xs"><i class="fas fa-trash"></i></button>
+                            <button type="button" onclick='showReceipt(transactions[${idx}])' class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold">Struk</button>
+                            <button type="button" onclick="deleteTransaction('${t.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1 rounded-lg text-xs"><i class="fas fa-trash"></i></button>
                         </td>
                     </tr>
                 `;
@@ -1353,19 +1540,19 @@
                 const profit = t.netProfit !== undefined ? t.netProfit : (t.total - hpp);
                 const itemSummary = t.items.map(i => `${i.name} (${i.qty}x)`).join(', ');
                 return `
-                    <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3 space-y-2">
+                    <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 space-y-2 shadow-xs">
                         <div class="flex justify-between items-center text-xs">
-                            <span class="font-mono font-bold text-indigo-400">#${t.id}</span>
+                            <span class="font-mono font-bold text-[#1e7878]">#${t.id}</span>
                             <span class="text-slate-400 text-[11px]">${t.date}</span>
                         </div>
-                        <p class="text-xs text-slate-200 line-clamp-2">${itemSummary}</p>
-                        <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-800/80">
-                            <span>Omzet: <b class="text-white">${formatRp(t.total)}</b></span>
-                            <span>Laba: <b class="text-emerald-400">${formatRp(profit)}</b></span>
+                        <p class="text-xs text-slate-700 line-clamp-2">${itemSummary}</p>
+                        <div class="flex justify-between items-center text-xs pt-1.5 border-t border-slate-100">
+                            <span>Omzet: <b class="text-slate-800">${formatRp(t.total)}</b></span>
+                            <span>Laba: <b class="text-emerald-600">${formatRp(profit)}</b></span>
                         </div>
                         <div class="flex justify-end gap-2 pt-1">
-                            <button type="button" onclick='showReceipt(transactions[${idx}])' class="bg-slate-800 px-3 py-1.5 rounded-lg text-xs">Struk</button>
-                            <button type="button" onclick="deleteTransaction('${t.id}')" class="bg-rose-500/20 text-rose-400 px-3 py-1.5 rounded-lg text-xs"><i class="fas fa-trash"></i> Hapus</button>
+                            <button type="button" onclick='showReceipt(transactions[${idx}])' class="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Struk</button>
+                            <button type="button" onclick="deleteTransaction('${t.id}')" class="bg-rose-50 text-rose-600 px-3 py-1.5 rounded-lg text-xs font-semibold"><i class="fas fa-trash"></i> Hapus</button>
                         </div>
                     </div>
                 `;
@@ -1401,6 +1588,7 @@
         applyAutoCsvUI();
         initCloud();
         renderProducts();
+        updateDashboardKPIs();
 
         window.addEventListener('load', () => {
             if (sheetWebhookUrl) {
